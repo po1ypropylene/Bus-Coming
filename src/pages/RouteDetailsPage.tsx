@@ -21,7 +21,7 @@ export function RouteDetailsPage() {
 
 function RouteDetails({ route }: { route: Route }) {
     const {
-        setSelectedRoute,
+        closeRoute,
         byRoute,
         openRoute,
         t,
@@ -86,7 +86,7 @@ function RouteDetails({ route }: { route: Route }) {
                 className="back-button"
                 aria-label={t[tab]}
                 icon={<ArrowLeft size={18} />}
-                onClick={() => setSelectedRoute(null)}
+                onClick={closeRoute}
             />
             <section className="route-heading">
                 <RouteBadge route={currentRoute} />
@@ -110,11 +110,7 @@ function RouteDetails({ route }: { route: Route }) {
                 )}
             </section>
             <RouteStickyHeader title={`${currentRoute.number} · ${destination[lang]}`}>
-                <button
-                    className="icon-button"
-                    aria-label={t[tab]}
-                    onClick={() => setSelectedRoute(null)}
-                >
+                <button className="icon-button" aria-label={t[tab]} onClick={closeRoute}>
                     <ArrowLeft size={18} />
                 </button>
             </RouteStickyHeader>

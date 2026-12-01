@@ -79,18 +79,3 @@ Static snapshot files have long-lived immutable caching; the manifest revalidate
 Worker has no executable request handler and no HTML fallback. Generation refuses files larger than 24 MiB, below
 Cloudflare's 25 MiB per-asset limit. One previous snapshot is retained on each publication. Very old manifest URLs may
 404 after later releases; clients safely retry through the official importer.
-
-## Free-tier references
-
-- [Cloudflare Static Assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/):
-  directly served assets have free unlimited requests and no additional storage charge.
-- [Cloudflare platform limits](https://developers.cloudflare.com/workers/platform/limits/): per-file asset limit and
-  free Worker compute limits, which are avoided by collecting outside the Worker.
-- [Static asset headers](https://developers.cloudflare.com/workers/static-assets/headers/): `_headers` support.
-- [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
-- [GitHub workflow inactivity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
-
-## Verification
-
-See requirements/status for actual local verification. Cloudflare deployment, a full current live Citybus crawl and
-physical iPhone validation must be recorded separately; fixture tests do not prove those external steps.

@@ -22,8 +22,7 @@ resultRecordCount=1000
 ```
 
 Read `features[].attributes.ROUTE_NAMEE`, deduplicate, and paginate while `exceededTransferLimit` is true. Encoding `+`
-correctly is essential. Neither an API key nor a backend proxy is needed. Live verification on 21 September 2026
-returned 190 direction/variant records covering 90 route numbers and confirmed browser CORS. Dataset membership can
+correctly is essential. Neither an API key nor a backend proxy is needed. Dataset membership can
 precede or lag operator catalogues; only currently available operator records can be paired. The TD route feed is not
 itself an ETA feed.
 
@@ -70,35 +69,6 @@ physical provider stop entries; opening either can show combined ETAs.
 
 ## Arrivals and failures
 
-`services/joint/arrivals.ts` requests each operator independently and combines successful predictions chronologically.
-Equal-time predictions are retained because they can represent different buses. Operator labels remain available on each
-prediction. Untimed rows, including Citybus “KMB Cycle” messages, are hidden rather than shown as departures or
-separate message blocks. Timed remarks stay with their predictions. Responses containing only untimed rows show the
-normal bilingual no-estimate state. The UI keeps the three-prediction limit. Successful, non-partial combined results
-with one or two timed predictions recheck after 15 seconds; full cards, empty results, partial results and failures
-use 30 seconds. Requests run while the card is visible and the document is focused, visible and online. Manual
-refresh/retry bypasses completed ETA caches for both matched operators while sharing their in-flight requests.
+Fetch each matched operator independently and retain successful predictions when a partner fails. Show partial coverage for failures or unmatched stops. Preserve equal-time departures, timed remarks and each operator's identity. See [arrival behavior](REQUIREMENTS-AND-STATUS.md#arrival-correctness-and-presentation) for polling and presentation.
 
-A failed request or unmatched stop shows a bilingual partial-data notice while retaining successful results. If all
-requests fail, the existing stale/unavailable behavior applies. Errors are retried on the normal ETA cadence or refresh
-action. Empty but successful ETA responses are valid; do not invent arrivals for a formally joint route where only one
-operator currently runs a service.
-
-## Maintenance and limits
-
-- No manual route JSON to update. If TD changes its service URL/fields, update the adapter and parser tests. Keep the
-  last good cache on upstream failures.
-- Some event-only joint operations may be absent from the TD dataset and stay separate. Do not infer them from shared
-  numbers.
-- Geographically ambiguous stops, loops with repeated visits, special service variants and insufficiently overlapping
-  journeys deliberately remain separate or partial. Do not loosen matching just to remove a notice.
-- Endpoint-name matches work with Citybus's early index. Journeys needing geographic evidence wait for complete stop
-  catalogues; this does not block normal route search.
-- Real 102/106 route/stop fixtures in `src/services/joint/fixtures/` were fetched from both official operator APIs on 21
-  September 2026. They are regression evidence, not a membership registry or runtime data. The test suite does not
-  access live APIs.
-- Unit coverage includes reversed bounds, stop sequence offsets, ambiguous/repeated/remote stops, 2X exclusion, service
-  variants, combined ordering, failures, on-demand details, weekly/forced refresh, pagination and cache retention.
-  Browser coverage exercises joint search, operator filtering, partner-only stops, existing Citybus bookmarks, new
-  bookmarks, reload, translations and 2X isolation.
-- Physical iPhone validation and exhaustive checking of every joint service remain manual.
+The dated 102/106 captures in `src/services/joint/fixtures/` exercise matching. Event services absent from TD and ambiguous journeys remain separate.

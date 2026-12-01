@@ -2260,3 +2260,7 @@ progress {
 .variant-name {
     font-weight: 600;
 }
+
+.bookmark-detail {
+    touch-action: pan-y pinch-zoom;
+}

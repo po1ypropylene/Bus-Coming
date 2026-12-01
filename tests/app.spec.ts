@@ -821,7 +821,9 @@ test('Settings footer uses the package version in both languages', async ({ page
     await expect(page.locator('.about')).toContainText(`Bus Coming · v${version}`)
 })
 
-test('opening a saved visit keeps its ETA at the same viewport height', async ({ page }) => {
+test('opening and returning from a saved visit preserves the viewport position', async ({
+    page,
+}) => {
     const visits = Array.from({ length: 30 }, (_, i) => ({ id: stop.id, seq: i + 1 }))
     const itinerary = { ...route, stops: visits }
     await page.addInitScript(
@@ -851,6 +853,8 @@ test('opening a saved visit keeps its ETA at the same viewport height', async ({
     await bookmark
         .locator('.bookmark-route')
         .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const savedY = await page.evaluate(() => window.scrollY)
+    expect(savedY).toBeGreaterThan(0)
     const before = await bookmark.locator('.arrival-panel').boundingBox()
     await bookmark.locator('.bookmark-route').click()
     const visit = page.locator('.stop-row').nth(17)
@@ -860,4 +864,29 @@ test('opening a saved visit keeps its ETA at the same viewport height', async ({
             Math.abs((await visit.locator('.arrival-panel').boundingBox())!.y - before!.y),
         )
         .toBeLessThanOrEqual(1)
+
+    const savedTab = page.getByRole('tab', { name: 'Saved', exact: true })
+    if (test.info().project.use.hasTouch) await savedTab.tap()
+    else await savedTab.click()
+    await expect(bookmark).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(savedY)
+
+    await bookmark.locator('.bookmark-route').click()
+    await expect(visit).toBeVisible()
+    const edge = page.locator('.app-shell.bookmark-detail')
+    if (test.info().project.use.hasTouch)
+        expect(await edge.evaluate((el) => el.contains(document.elementFromPoint(4, 320)))).toBe(
+            true,
+        )
+    const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true }
+    await edge.dispatchEvent('pointerdown', { ...touch, clientX: 4, clientY: 320 })
+    await edge.dispatchEvent('pointerup', { ...touch, clientX: 110, clientY: 328 })
+    await expect(bookmark).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(savedY)
+
+    await page.goForward()
+    await expect(visit.locator('.stop-main')).toHaveAttribute('aria-expanded', 'true')
+    await page.goBack()
+    await expect(bookmark).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(savedY)
 })

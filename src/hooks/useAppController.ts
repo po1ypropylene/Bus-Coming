@@ -1,3 +1,4 @@
+import { useBookmarkNavigation } from './useBookmarkNavigation'
 import { jointRoutes } from '../services/joint/matching'
 import { useAppUpdate } from './useAppUpdate'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -30,6 +31,13 @@ export function useAppController() {
     const [tab, setTab] = useState<Tab>('saved')
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null)
     const [selectedStop, setSelectedStop] = useState<string | null>(null)
+    const bookmarkNavigation = useBookmarkNavigation(
+        tab,
+        selectedRoute,
+        setTab,
+        setSelectedRoute,
+        setSelectedStop,
+    )
     const bookmarkEtaAnchorRef = useRef<{ key: string; top: number } | null>(null)
     const [saveItem, setSaveItem] = useState<Bookmark | null>(null)
     const [activeGroup, setActiveGroup] = useState('')
@@ -79,6 +87,7 @@ export function useAppController() {
 
     function navigate(next: Tab) {
         bookmarkEtaAnchorRef.current = null
+        if (bookmarkNavigation.leave(next)) return
         setTab(next)
         setSelectedRoute(null)
         setSelectedStop(null)
@@ -88,6 +97,7 @@ export function useAppController() {
     function openRoute(route: Route, stop?: { id: string; seq: number; etaTop?: number }) {
         setSelectedRoute(route)
         const key = stop ? `${stop.id}:${stop.seq}` : null
+        bookmarkNavigation.enter(route, key)
         setSelectedStop(key)
         bookmarkEtaAnchorRef.current =
             key && stop?.etaTop !== undefined ? { key, top: stop.etaTop } : null
@@ -125,7 +135,10 @@ export function useAppController() {
         saveError,
         tab,
         selectedRoute,
-        setSelectedRoute,
+        closeRoute: () => {
+            bookmarkEtaAnchorRef.current = null
+            if (!bookmarkNavigation.leave(tab)) setSelectedRoute(null)
+        },
         selectedStop,
         setSelectedStop,
         saveItem,

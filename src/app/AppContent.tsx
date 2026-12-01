@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { saveBookmark } from '../utils/bookmarks'
 import { Check, RefreshCw, WifiOff } from 'lucide-react'
 import { useApp } from './AppContext.ts'
@@ -19,6 +20,7 @@ export function AppContent() {
         storageError,
         t,
         currentRoute,
+        closeRoute,
         tab,
         busy,
         snapshots,
@@ -30,9 +32,30 @@ export function AppContent() {
         setNotice,
         notice,
     } = useApp()
+    const edgeStart = useRef<{ x: number; y: number; id: number } | null>(null)
+    const bookmarkDetail = tab === 'saved' && !!currentRoute && !saveItem
     return (
         <div
-            className={`app-shell ${tab === 'search' && !currentRoute ? 'route-search-shell' : ''}`}
+            className={`app-shell ${tab === 'search' && !currentRoute ? 'route-search-shell' : ''} ${bookmarkDetail ? 'bookmark-detail' : ''}`}
+            onPointerDown={(event) => {
+                edgeStart.current =
+                    bookmarkDetail &&
+                    event.pointerType === 'touch' &&
+                    event.isPrimary &&
+                    event.clientX <= 24
+                        ? { x: event.clientX, y: event.clientY, id: event.pointerId }
+                        : null
+            }}
+            onPointerCancel={() => {
+                edgeStart.current = null
+            }}
+            onPointerUp={(event) => {
+                const start = edgeStart.current
+                edgeStart.current = null
+                if (!bookmarkDetail || !start || start.id !== event.pointerId) return
+                const distance = event.clientX - start.x
+                if (distance >= 64 && distance > 2 * Math.abs(event.clientY - start.y)) closeRoute()
+            }}
         >
             <AppHeader />
             <main id="main">

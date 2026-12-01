@@ -292,6 +292,11 @@ try {
                     )
             }
             await settleRendering()
+            if (screen === 'route') {
+                // Bookmark navigation aligns the saved stop. Capture the route heading instead.
+                await execute('window.scrollTo({ top: 0, behavior: "instant" })')
+                await settleRendering()
+            }
             const rendering = await execute(`return {
                 userAgent: navigator.userAgent,
                 viewport: [innerWidth, innerHeight],

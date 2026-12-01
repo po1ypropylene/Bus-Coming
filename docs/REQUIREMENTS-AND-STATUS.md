@@ -96,19 +96,13 @@ bookmarks and route/ETA behavior. Lighthouse scored 100 on all five screens in b
 appearance; all-theme axe and token-contrast checks passed in both engines. Desktop Chromium and mobile WebKit
 screenshots were reviewed in light/dark appearance. Additional checks exercised opaque higher-contrast chrome
 in both engines, and reduced transparency, forced-colour selection and keyboard navigation in Chromium.
-The published README includes four framed iPhone 17 previews refreshed on 23 October 2026 with installed
-Safari 27.0.1, including the device-frame rendering. App content renders at 393×852 CSS pixels with Safari’s native
-2× backing scale; framed PNGs are normalized to 1533×2904 pixels. The 393×852 screen is placed at (59, 58)
-in the 511×968 phone canvas. The corrected capture suppresses 17px desktop scrollbar gutters that previously
-left white right/bottom bands and asserts usable client and raster dimensions. The exterior now restores the
-original bezel alpha rather than leaving Safari’s flattened white background. Geometry/transparency regressions
-cover incorrect dimensions/aspect ratios, white edge bands, transparent corners, white app content and feathered
-frame edges. All four corrected PNGs were reviewed on white, dark and checkerboard backgrounds; their exterior
-corners have alpha zero. Four geometry/transparency regressions passed alongside the checks below. All four Traditional Chinese, blue, light/dark
-saved-stop and route views were visually reviewed after catalogue loading, fonts, finite animations and a
-three-second settling delay. Safari reported full glass effects, translucent surfaces and active backdrop blur;
-these checks do not establish physical iPhone rendering. Formatting, lint, build, 119 unit tests and toolchain
-probes passed for this refresh. These documentation changes do not change the shipped app version.
+The four framed iPhone 17 README previews were refreshed on 1 December 2026 using desktop Safari 27.2 for both
+the app and the device frame. The app viewport and usable client area measured 393×852 CSS pixels at 2× backing
+scale. The frame places the screen at (59, 58) in a 511×968 CSS pixel canvas and publishes 1533×2904 PNGs with
+the original bezel alpha. The route previews start at the top so the route heading and available variant picker are visible.
+The four images were reviewed on white, dark and checkerboard backgrounds after catalogue loading, fonts, finite animations
+and a three-second settling delay. Safari reported translucent navigation surfaces with active backdrop blur.
+The four image regressions, formatting, lint, production build, 156 unit tests and toolchain checks passed.
 Route 8P/118 records, stops and ETAs were captured from public operator APIs on
 17 October at approximately 17:53 HKT, with official TD joint membership for 118. The renderer replays the dated
 responses; the preview ETA values are not current service predictions. A separate public TD capture on

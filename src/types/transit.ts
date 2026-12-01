@@ -1,3 +1,5 @@
+export const APPEARANCES = ['auto', 'light', 'dark'] as const
+export type Appearance = (typeof APPEARANCES)[number]
 export const THEMES = ['green', 'blue', 'yellow', 'red', 'purple'] as const
 export type Theme = (typeof THEMES)[number]
 export const DEFAULT_THEME: Theme = 'blue'
@@ -50,6 +52,7 @@ export interface Bookmark {
 export interface UserData {
     version: 1
     language: Lang
+    appearance?: Appearance
     theme: Theme
     glass?: import('../utils/glass').GlassPreferences
     bookmarks: Bookmark[]

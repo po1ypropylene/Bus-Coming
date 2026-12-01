@@ -183,7 +183,7 @@ test('automatic selection advances with the clock and exposes Traditional Chines
     await expect(page.locator('.variant-name')).toHaveText('Normal · Macao Ferry')
     await navigateTab(page, 'Settings')
     await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('tc')
-    await page.getByRole('button', { name: '路線', exact: true }).click()
+    await page.getByRole('tab', { name: '路線', exact: true }).click()
     await page.getByRole('textbox').fill('720')
     await page.locator('.route-row').click()
     await expect(page.getByRole('combobox', { name: '路線班次', exact: true })).toBeVisible()

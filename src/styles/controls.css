@@ -1,0 +1,135 @@
+:root {
+    --kmb-fill: #fce4e7;
+    --kmb-ink: #963641;
+    --ctb-fill: #fff0b8;
+    --ctb-ink: #765600;
+    --nlb-fill: #e3edff;
+    --nlb-ink: #345b94;
+}
+:root[data-theme='dark'] {
+    --kmb-fill: #652f3a;
+    --kmb-ink: #ffd0d6;
+    --ctb-fill: #625018;
+    --ctb-ink: #ffe394;
+    --nlb-fill: #263f65;
+    --nlb-ink: #c4dcff;
+}
+.route-badge.kmb {
+    --operator-fill: var(--kmb-fill);
+    --operator-ink: var(--kmb-ink);
+}
+.route-badge.ctb {
+    --operator-fill: var(--ctb-fill);
+    --operator-ink: var(--ctb-ink);
+}
+.route-badge.nlb {
+    --operator-fill: var(--nlb-fill);
+    --operator-ink: var(--nlb-ink);
+}
+.route-badge {
+    background: var(--operator-fill);
+    color: var(--operator-ink);
+    border: 1px solid color-mix(in srgb, var(--operator-ink) 24%, var(--operator-fill));
+}
+
+.route-header-marker {
+    height: 1px;
+}
+.route-compact-header {
+    display: none;
+}
+.route-compact-header.is-visible {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: var(--header-height, 60px);
+    z-index: 14;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 26px;
+}
+.route-compact-header > .icon-button {
+    width: 52px;
+    height: 52px;
+}
+.route-compact-header strong {
+    text-align: center;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+}
+.route-compact-surface {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+}
+
+.route-compact-surface {
+    background: var(--surface);
+}
+.tab-bar {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    min-height: 0;
+}
+.tab-bar .lg-nav,
+.operator-tabs .lg-track {
+    width: 100%;
+}
+.operator-tabs {
+    display: block;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+.operator-tabs .lg-track {
+    min-height: 52px;
+}
+.operator-tabs .lg-track__item {
+    min-height: 44px;
+}
+.header-sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .lg-glass {
+        background: var(--surface);
+        backdrop-filter: none !important;
+    }
+}
+
+.operator-tabs .lg-track {
+    --lg-item-h: 44px;
+}
+.operator-tabs .lg-track__item {
+    padding-inline: 4px;
+}
+
+.tab-bar .lg-nav {
+    --lg-accent: var(--accent);
+    font-size: 13px;
+}
+.app-header.is-scrolled::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+
+:root[data-theme='dark'] .lg-nav {
+    --lg-navigation-fill: rgb(32 32 36 / 76%);
+}

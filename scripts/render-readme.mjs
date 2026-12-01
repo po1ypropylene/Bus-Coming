@@ -278,7 +278,7 @@ try {
         })
         await command(`/session/${session}/frame`, { id: iframe })
         await waitFor(
-            'return window.captureWorkerReady && document.documentElement.dataset.theme === "blue" && document.querySelectorAll(".arrival-time").length > 0 && !document.querySelector(".arrival-skeleton, .arrival-panel.stale, .arrival-top button[aria-busy=true]")',
+            'return window.captureWorkerReady && ["light","dark"].includes(document.documentElement.dataset.theme) && document.querySelectorAll(".arrival-time").length > 0 && !document.querySelector(".arrival-skeleton, .arrival-panel.stale, .arrival-top button[aria-busy=true]")',
         )
         for (const screen of ['saved', 'route']) {
             if (screen === 'route') {
@@ -297,8 +297,8 @@ try {
                 viewport: [innerWidth, innerHeight],
                 client: [document.documentElement.clientWidth, document.documentElement.clientHeight],
                 backingScale: devicePixelRatio,
-                glassEffective: document.documentElement.dataset.glassEffective,
-                materials: [...document.querySelectorAll('.glass')].map(element => ({
+                appearance: document.documentElement.dataset.theme,
+                materials: [...document.querySelectorAll('.lg-track__glass')].map(element => ({
                     backdropFilter: getComputedStyle(element).backdropFilter,
                     background: getComputedStyle(element).backgroundColor,
                 })),

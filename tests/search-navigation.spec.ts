@@ -23,7 +23,7 @@ for (const safeArea of [false, true]) {
             await seed(page)
             await page.setViewportSize(viewport)
             for (let visit = 0; visit < 2; visit++) {
-                await page.getByRole('button', { name: 'Routes', exact: true }).click()
+                await page.getByRole('tab', { name: 'Routes', exact: true }).click()
                 await expect(
                     page.getByRole('button', { name: 'Hide keypad', exact: true }),
                 ).toBeVisible()
@@ -40,11 +40,11 @@ for (const safeArea of [false, true]) {
                 await page.getByRole('button', { name: '1', exact: true }).click()
                 await expect(page.getByRole('textbox')).toHaveValue('1')
                 // Leave Search directly, without using Hide keypad as a workaround.
-                await page.getByRole('button', { name: 'Settings', exact: true }).click()
+                await page.getByRole('tab', { name: 'Settings', exact: true }).click()
                 await expect(
                     page.getByRole('heading', { name: 'Settings', exact: true }),
                 ).toBeVisible()
-                await page.getByRole('button', { name: 'Routes', exact: true }).click()
+                await page.getByRole('tab', { name: 'Routes', exact: true }).click()
                 await page.getByRole('button', { name: 'Hide keypad', exact: true }).click()
                 await expect(nav).toBeVisible()
                 await page.getByRole('button', { name: 'Show keypad', exact: true }).click()
@@ -53,7 +53,7 @@ for (const safeArea of [false, true]) {
                     .locator('.keypad')
                     .getByRole('button', { name: 'Clear', exact: true })
                     .click()
-                await page.getByRole('button', { name: 'Saved', exact: true }).click()
+                await page.getByRole('tab', { name: 'Saved', exact: true }).click()
             }
         })
     }

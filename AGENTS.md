@@ -13,7 +13,7 @@ Follow the existing four-space source convention observed in `src/types/transit.
 - Keep `App.tsx` small. Screens go in `pages/`, reusable UI in feature folders under `components/`, state/side effects in `hooks/`, network/import adapters in `services/`, and persistence in `storage/`.
 - Preserve existing user work. Never reset localStorage or IndexedDB to make an upgrade pass. Keep schema changes backward compatible and cover migrations with tests.
 - Add English and Traditional Chinese UI text together. Follow system appearance, safe areas, reduced motion, keyboard focus and at least 44px touch targets.
-- Use theme tokens, not hard-coded green accents. Keep operator badges and semantic status colours distinct. See the palette extension procedure in the development guide.
+- Use theme tokens, not hard-coded green accents. Keep operator badges and semantic status colours distinct. Follow the appearance and glass-control guidance in the development guide.
 - Keep full catalogue downloads off the main thread and existing snapshots usable during refresh. Citybus's searchable index and on-demand route details must work before its full download completes.
 - Never invent live routes, stops, GPS positions or ETAs. Keep ETA direction, service and stop sequence filtering intact.
 - Add meaningful regression coverage for behavior and persistence changes. Run build, lint, formatting, unit and relevant browser checks. Run the production offline smoke check when changing persistence, startup, service workers or offline behavior.

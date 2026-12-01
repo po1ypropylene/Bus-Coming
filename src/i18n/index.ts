@@ -2,17 +2,6 @@ import type { Route } from '../types/transit'
 
 export const strings = {
     en: {
-        glassEffects: 'Glass effects',
-        glassIntensity: 'Intensity',
-        glassClear: 'Clear',
-        glassTinted: 'Tinted',
-        glassMode: 'Effects mode',
-        glassAuto: 'Auto',
-        glassFull: 'Full',
-        glassReduced: 'Reduced',
-        glassRefraction: 'Refraction lens',
-        glassPreview: 'Live preview',
-        glassDegraded: 'Refraction paused for this session to keep controls responsive.',
         routeVariant: 'Route variant',
         variantAutomatic: 'Automatic · next 60 minutes',
         variantOperatorList: 'Operator stop list',
@@ -47,14 +36,8 @@ export const strings = {
         updateReload: 'Update and reload',
         updateError: 'Could not check for updates. Check your connection and try again.',
 
-        theme: 'Theme colour',
-        themeNames: {
-            green: 'Green',
-            blue: 'Blue',
-            yellow: 'Yellow',
-            red: 'Red',
-            purple: 'Purple',
-        },
+        appearance: 'Appearance',
+        appearances: { auto: 'Automatic', light: 'Light', dark: 'Dark' },
         citybusPending:
             'Citybus routes are searchable while offline stop data downloads. Open a route to load its stops now.',
         operatorPending: 'Route data is still downloading for this operator.',
@@ -184,17 +167,6 @@ export const strings = {
         nlbEstimate: 'NLB estimates may be based on schedules and historical journey times.',
     },
     tc: {
-        glassEffects: '玻璃效果',
-        glassIntensity: '濃度',
-        glassClear: '清透',
-        glassTinted: '實色',
-        glassMode: '效果模式',
-        glassAuto: '自動',
-        glassFull: '完整',
-        glassReduced: '減少',
-        glassRefraction: '折射透鏡',
-        glassPreview: '即時預覽',
-        glassDegraded: '本次使用已暫停折射，以保持操作流暢。',
         routeVariant: '路線班次',
         variantAutomatic: '自動 · 未來60分鐘',
         variantOperatorList: '營辦商站序',
@@ -227,8 +199,8 @@ export const strings = {
         updateReload: '更新並重新載入',
         updateError: '無法檢查更新，請檢查網絡連線後重試。',
 
-        theme: '主題顏色',
-        themeNames: { green: '綠色', blue: '藍色', yellow: '黃色', red: '紅色', purple: '紫色' },
+        appearance: '外觀',
+        appearances: { auto: '自動', light: '淺色', dark: '深色' },
         citybusPending: '城巴路線已可搜尋，離線車站資料仍在下載。開啟路線即可立即載入沿途車站。',
         operatorPending: '此巴士公司的路線資料仍在下載中。',
         routeLoading: '正在載入此路線的車站…',

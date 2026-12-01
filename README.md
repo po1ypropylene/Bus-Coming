@@ -29,8 +29,8 @@ Screenshots show example data for demonstration.
 - **Routes:** search a route number, choose a direction and tap a stop for arrivals. Save stops for quick access.
 - **Saved:** see your favourite stops together, organise them into named groups, or tap **Reorder** to change their order.
 - **Nearby:** allow location access to find stops within 1 km. Your coordinates stay on your device.
-- **Settings:** change language or theme colour, check downloads, refresh route data and export/import bookmarks.
-  Blue is the default theme; light/dark appearance follows your device.
+- **Settings:** change language or appearance, check downloads, refresh route data and export/import bookmarks.
+  Automatic follows your device. Choose Light or Dark to override it.
 
 Downloaded routes work offline; live arrivals need an internet connection. Citybus search becomes available before
 its full offline download finishes. Download progress is shown in Settings.

@@ -7,13 +7,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-weight: 400;
-    --bg: #f6f8fc;
-    --surface: #fff;
-    --ink: #24364c;
-    --muted: #506279;
-    --line: #e5ebf3;
-    --accent: #2464a5;
-    --soft: #e9f0fa;
     --shadow: 0 6px 24px color-mix(in srgb, var(--ink) 2%, transparent);
     --warning: #805314;
     --nav-height: 72px;
@@ -21,7 +14,6 @@
     --nav-clearance: calc(
         var(--nav-height) + var(--nav-bottom) + env(safe-area-inset-bottom) + 16px
     );
-    color-scheme: light dark;
 }
 
 * {
@@ -116,24 +108,8 @@ small {
     background: var(--soft);
 }
 
-button:active:not(:disabled) {
+button:active:not(:disabled, [data-lg-press], .lg-track__item) {
     transform: scale(0.985);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #151e2b;
-        --surface: #1d2a3a;
-        --ink: #f0edf2;
-        --muted: #bccce0;
-        --line: #314157;
-        --accent: #9ac9ff;
-        --soft: #293c55;
-        --shadow: none;
-        --warning: #f1cc88;
-        color: var(--ink);
-        background: var(--bg);
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

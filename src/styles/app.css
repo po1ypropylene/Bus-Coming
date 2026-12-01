@@ -287,7 +287,7 @@ h1 {
     border: 5px solid var(--surface);
     border-radius: 23px;
     transform: rotate(-8deg);
-    box-shadow: 0 5px 20px #31553a12;
+    box-shadow: 0 5px 20px #00000012;
 }
 
 .art-pin {
@@ -296,8 +296,8 @@ h1 {
     top: 11px;
     width: 47px;
     height: 47px;
-    background: #fcf3df;
-    color: #ae864d;
+    background: var(--soft);
+    color: var(--muted);
     border: 5px solid var(--surface);
     border-radius: 50%;
     display: grid;
@@ -478,8 +478,6 @@ h1 {
     display: flex;
     border: 1px solid var(--line);
     background: var(--surface);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
     padding: 7px;
     border-radius: 24px;
     box-shadow: 0 8px 40px #142e2110;
@@ -581,23 +579,6 @@ h1 {
     padding: 3px;
     margin: 17px 0 8px;
     border-radius: 12px;
-}
-
-.operator-tabs button {
-    flex: 1;
-    padding: 0 5px;
-    font-size: 13px;
-    font-weight: 550;
-    border-radius: 9px;
-    min-height: 44px;
-    color: var(--muted);
-    white-space: nowrap;
-}
-
-.operator-tabs button.selected {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 1px 5px #00000008;
 }
 
 .keypad-heading {
@@ -1380,8 +1361,7 @@ progress {
 .save-dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: #14271e55;
-    backdrop-filter: blur(5px);
+    background: #18181b55;
 }
 
 .sheet-header {
@@ -1831,7 +1811,7 @@ progress {
     }
 }
 
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
     .nearby-promo {
         background: var(--soft);
         border-color: var(--line);
@@ -1848,7 +1828,7 @@ progress {
     }
 
     .promo-icon {
-        background: #b9d4ba15;
+        background: var(--soft);
     }
 
     .art-bus {
@@ -1857,8 +1837,8 @@ progress {
     }
 
     .art-pin {
-        background: #4f452c;
-        color: #e3cd94;
+        background: var(--soft);
+        color: var(--muted);
     }
 
     .banner.error {
@@ -2094,34 +2074,8 @@ progress {
 }
 
 .direction-switch {
-    min-height: 44px;
-    text-align: left;
     margin-left: auto;
     flex-shrink: 0;
-    max-width: 240px;
-}
-
-.direction-switch svg {
-    flex-shrink: 0;
-}
-
-.direction-switch small {
-    display: block;
-    color: var(--muted);
-    overflow-wrap: anywhere;
-    margin-top: 4px;
-}
-
-@media (max-width: 700px) {
-    .direction-switch {
-        width: 44px;
-        padding: 0;
-        justify-content: center;
-    }
-
-    .direction-switch > span {
-        display: none;
-    }
 }
 
 .brand small {

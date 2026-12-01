@@ -21,7 +21,7 @@ test('custom keypad, exact arrival filtering, grouped bookmarks, persistence and
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant')
     await expect(page.locator('.bookmark-route')).toContainText('尖沙咀碼頭')
     await page.reload()
-    await expect(page.getByRole('button', { name: '收藏', exact: true })).toBeVisible()
+    await expect(page.getByRole('tab', { name: '收藏', exact: true })).toBeVisible()
     await expect(page.locator('.bookmark-card')).toHaveCount(1)
     expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -292,7 +292,7 @@ test('Citybus is searchable and usable before its full offline download finishes
     })
     await page.goto('/')
     await navigateTab(page, 'Routes')
-    await page.getByRole('button', { name: 'Citybus', exact: true }).click()
+    await page.getByRole('tab', { name: 'Citybus', exact: true }).click()
     await page.getByRole('textbox', { name: 'Route number' }).fill('2X')
     await expect(page.locator('.route-row')).toHaveCount(2)
     await expect(page.locator('.catalog-status')).toContainText('Citybus routes are searchable')
@@ -311,7 +311,7 @@ test('Citybus is searchable and usable before its full offline download finishes
     await page.reload()
     await expect(page.locator('.bookmark-card')).toHaveCount(1)
     await navigateTab(page, 'Routes')
-    await page.getByRole('button', { name: 'Citybus', exact: true }).click()
+    await page.getByRole('tab', { name: 'Citybus', exact: true }).click()
     await page.getByRole('textbox', { name: 'Route number' }).fill('2X')
     await expect(page.locator('.route-row')).toHaveCount(2)
     await page
@@ -374,48 +374,19 @@ test('database upgrade preserves version-one snapshots and bookmarks', async ({ 
     )
 })
 
-test('theme colours persist, support both appearances and survive backup import', async ({
-    page,
-}) => {
+test('automatic and manual appearance persist and survive backup import', async ({ page }) => {
     await seed(page)
     await navigateTab(page, 'Settings')
-    await expect(page.getByRole('radio', { name: 'Blue', exact: true })).toBeChecked()
-    const colours = new Set<string>()
-    for (const scheme of ['light', 'dark'] as const) {
+    await expect(page.getByRole('radio', { name: 'Automatic' })).toBeChecked()
+    for (const scheme of ['dark', 'light'] as const) {
         await page.emulateMedia({ colorScheme: scheme })
-        for (const colour of ['Blue', 'Green', 'Yellow', 'Red', 'Purple']) {
-            await page.getByRole('radio', { name: colour, exact: true }).check()
-            await expect(page.locator('html')).toHaveAttribute('data-theme', colour.toLowerCase())
-            const tokens = await page.evaluate(() => {
-                const style = getComputedStyle(document.documentElement)
-                return {
-                    accent: style.getPropertyValue('--accent').trim(),
-                    bg: style.getPropertyValue('--bg').trim(),
-                    surface: style.getPropertyValue('--surface').trim(),
-                }
-            })
-            colours.add(tokens.accent)
-            await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-                'content',
-                tokens.bg,
-            )
-            const luminance = (hex: string) => {
-                const full =
-                    hex.length === 4 ? '#' + [...hex.slice(1)].map((c) => c + c).join('') : hex
-                const rgb = [1, 3, 5]
-                    .map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
-                    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-                return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722
-            }
-            const a = luminance(tokens.accent),
-                b = luminance(tokens.surface)
-            expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThan(4.5)
-        }
+        await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
     }
-    expect(colours.size).toBe(10)
+    await page.getByRole('radio', { name: 'Dark', exact: true }).check()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await page.reload()
     await navigateTab(page, 'Settings')
-    await expect(page.getByRole('radio', { name: 'Purple', exact: true })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()
     const downloadPromise = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Export bookmarks', exact: true }).click()
     const download = await downloadPromise
@@ -423,17 +394,17 @@ test('theme colours persist, support both appearances and survive backup import'
     const chunks: Buffer[] = []
     for await (const chunk of stream!) chunks.push(Buffer.from(chunk))
     const backup = JSON.parse(Buffer.concat(chunks).toString())
-    expect(backup.theme).toBe('purple')
-    await page.getByRole('radio', { name: 'Blue', exact: true }).check()
+    expect(backup.appearance).toBe('dark')
+    await page.getByRole('radio', { name: 'Light', exact: true }).check()
     await page.locator('input[type=file]').setInputFiles({
         name: 'theme.json',
         mimeType: 'application/json',
         buffer: Buffer.from(JSON.stringify(backup)),
     })
-    await expect(page.getByRole('radio', { name: 'Purple', exact: true })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()
     await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('tc')
-    await expect(page.getByRole('group', { name: '主題顏色' })).toBeVisible()
-    await expect(page.getByRole('radio', { name: '紫色', exact: true })).toBeChecked()
+    await expect(page.getByRole('group', { name: '外觀' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: '深色', exact: true })).toBeChecked()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({
         path: `test-results/theme-${test.info().project.name}.png`,

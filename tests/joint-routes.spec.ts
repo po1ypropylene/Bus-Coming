@@ -149,7 +149,7 @@ test('official joint data merges listings, combines ETAs, includes extra stops a
         await page.getByRole('button', { name: key, exact: true }).click()
     await expect(page.locator('.route-row')).toHaveCount(1)
     await expect(page.locator('.route-row')).toContainText('Joint route')
-    await page.getByRole('button', { name: 'Citybus', exact: true }).click()
+    await page.getByRole('tab', { name: 'Citybus', exact: true }).click()
     await expect(page.locator('.route-row')).toHaveCount(1)
     await page.locator('.route-row').click()
     await expect(page.locator('.stop-main')).toHaveCount(4)

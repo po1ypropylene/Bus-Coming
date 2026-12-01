@@ -63,11 +63,17 @@ for (const [name, engine] of [
         await page.evaluate(() =>
             localStorage.setItem(
                 'bus-coming-user-v1',
-                JSON.stringify({ version: 1, language: 'en', theme: 'blue', bookmarks: [] }),
+                JSON.stringify({
+                    version: 1,
+                    language: 'en',
+                    theme: 'blue',
+                    appearance: 'dark',
+                    bookmarks: [],
+                }),
             ),
         )
         await page.reload()
-        await page.getByRole('button', { name: 'Settings', exact: true }).click()
+        await page.getByRole('tab', { name: 'Settings', exact: true }).click()
         await expect(page.locator('.about')).toContainText(`Bus Coming · v${version}`)
         release = 2
         await page.getByRole('button', { name: 'Check for app updates', exact: true }).click()
@@ -77,8 +83,8 @@ for (const [name, engine] of [
         await expect(page.locator('meta[name="test-release"]')).toHaveAttribute('content', '1')
         await page.getByRole('button', { name: 'Update and reload', exact: true }).click()
         await expect(page.locator('meta[name="test-release"]')).toHaveAttribute('content', '2')
-        await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue')
-        await page.getByRole('button', { name: 'Settings', exact: true }).click()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+        await page.getByRole('tab', { name: 'Settings', exact: true }).click()
         await page.getByRole('button', { name: 'Check for app updates', exact: true }).click()
         await expect(page.getByText('This app is up to date.', { exact: true })).toBeVisible()
         const otherTab = await context.newPage()

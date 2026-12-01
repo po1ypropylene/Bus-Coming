@@ -40,7 +40,7 @@ test('Lighthouse accessibility scores at least 95 for every tab and route detail
                     : ['收藏', '附近', '路線', '設定']
             for (const tab of [...tabs, 'details']) {
                 if (tab === 'details') {
-                    await page.getByRole('button', { name: tabs[2], exact: true }).click()
+                    await page.getByRole('tab', { name: tabs[2], exact: true }).click()
                     await page.locator('.route-row').first().click()
                     await page.locator('.stop-main').click()
                     await expect(page.locator('.arrival-time')).toHaveCount(1)

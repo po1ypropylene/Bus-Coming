@@ -37,9 +37,9 @@ Keep `App.tsx` as an entry point. Feature logic belongs in the modules above rat
 
 ## Persistence and upgrades
 
-`bus-coming-user-v1` in localStorage stores version 1 user data: language, theme and bookmarks. `validateUserData` is the boundary for both stored data and imported backups. New users and old records without `theme` use `DEFAULT_THEME` (`blue`); explicitly saved colours, including green, are preserved. All five known strings are accepted, while supplied unknown/null values are rejected. This default does not require clearing data or changing the version/key. New writes and exports include the normalized theme. If storage writes fail, the current session still updates and the app reports the save failure.
+`bus-coming-user-v1` in localStorage stores version 1 user data: language, theme and bookmarks. `validateUserData` is the boundary for both stored data and imported backups. Legacy palette and glass preferences remain valid in version-one records. New installations and backups without an appearance preference follow the device. If storage writes fail, the current session still updates and the app reports the save failure.
 
-Backups merge bookmarks by ID, with imported entries winning conflicts, and restore imported preferences. An older backup without a theme defaults to blue. Invalid imports do not overwrite existing data. Imports remain limited to 10 MB and 1,000 bookmarks. Keep migration coverage when adding fields.
+Backups merge bookmarks by ID, with imported entries winning conflicts, and restore imported preferences. An older backup without an appearance preference defaults to Automatic. Invalid imports do not overwrite existing data. Imports remain limited to 10 MB and 1,000 bookmarks. Keep migration coverage when adding fields.
 
 Validate nested route-stop identities and positive, unique integer sequences, saved-stop identities and coordinate
 ranges before accepting a backup. Repeated stop visits at different sequences remain valid. Strip `jointPartners`
@@ -50,32 +50,11 @@ when storage fails and the session continues in memory.
 
 IndexedDB `bus-coming-v1`, schema version 2, contains `snapshots`, `responses`, `generations`, `routeCatalogs` and `routeDetails`. Complete provider snapshots commit atomically; interrupted downloads resume checkpoints. Do not rename/delete stores or clear data to work around a migration. User bookmarks remain separate from replaceable route data.
 
-## Theme implementation and extension
+## Appearance and glass controls
 
-Settings offers Green, Blue (default), Yellow, Red and Purple through a native radio group with visible labels, selected checkmarks and keyboard focus. Preferences are translated and persist across reloads and backup export/import. Appearance continues to follow the device's light/dark setting.
+Settings offers Automatic, Light and Dark in both languages. The optional version-one `appearance` field is validated when reading storage and importing backups. Its absence follows the device. Legacy colour and glass fields remain readable for backup compatibility. The app bootstrap and `useTheme` set the resolved upstream `data-theme` attribute. Keep browser chrome, semantic colours and native controls in sync.
 
-- `THEMES` and `Theme` in `src/types/transit.ts` define allowed identifiers.
-- `src/components/settings/ThemePicker.tsx` renders the choices.
-- `src/hooks/useTheme.ts` applies `data-theme` to the root before paint and updates the browser theme-colour metadata when either the palette or system appearance changes.
-- `src/styles/themes.css` defines paired light/dark accent, background, foreground and soft surface tokens. Application decoration uses those tokens; operator badges and success/error indicators retain their semantic colours.
-- `src/i18n/index.ts` supplies colour labels for both languages.
-
-To add a palette, add its identifier, both translated labels, both complete CSS token sets (including surface, border `--line`, secondary text `--muted` and shadow), and extend migration/browser tests. Check accent-to-surface contrast of at least 4.5:1, keyboard interaction, visible selection, mobile wrapping and dark appearance. Yellow deliberately uses a darker gold accent in light appearance for readable text. The install icon uses the fixed blue brand; initial CSS, HTML metadata and the manifest use the blue palette. The running app's browser chrome follows the selected palette where the browser supports it. `npm run icons` regenerates the PNG install assets from `public/favicon.svg`.
-
-### Glass presentation
-
-`src/styles/glass.css` owns the Safari-oriented control material and shared intensity, tint, rim,
-shadow and filter tokens. Content cards, ETA panels and operator badges stay matte. The ambient
-backdrop is static and theme-derived. See [glass implementation](GLASS.md) for the rendering boundary,
-settings contract, lens implementation, verification and device checklist.
-
-The tab bar uses an empty `.glass` surface beneath the real buttons. Its moving lens refracts only an
-inert, inaccessible highlighted copy of the four labels with `filter: url(...)`; never use SVG URLs
-in `backdrop-filter`. The operator selector reuses `SelectionLens`. On initial mount the child layout effect may run before
-the host ref is attached; use the lens’s direct DOM parent as the initial measurement fallback. Do not nest backdrop filters or
-add filters to repeated rows. Reduced effects resolve through `data-glass-effective` and shared tokens.
-Glass preferences are optional version-one user-data fields: old backups remain valid, and explicit
-preferences round-trip through the existing persistence/export/import path. Do not clear stored data.
+The package provides the navigation, operator selector and route action buttons. See [glass implementation](GLASS.md) for the integration and Safari comparison workflow.
 
 ## Verification and release workflow
 
@@ -98,7 +77,7 @@ Node 22.19+ within the 22.x line, or Node 24.11+.
 React Hooks/dependencies, Fast Refresh, caught errors and formatting. The probes use temporary fixtures, never user
 data.
 
-Run `npm run format:check`, `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e`. Browser tests cover Chromium desktop and 440×956 WebKit mobile. Theme regressions cover all five colours in both appearances, contrast, metadata, reload persistence, export/import and Chinese labels; unit tests cover old-data defaults and invalid preferences.
+Run `npm run format:check`, `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e`. Browser tests cover Chromium desktop and 440×956 WebKit mobile. Appearance regressions cover system and manual modes, contrast, metadata, reload persistence, export/import and Chinese labels; unit tests cover old-data defaults and invalid preferences.
 
 Run `npm run test:offline` for startup, persistence or PWA changes. Vite development does not register a service worker; test offline behavior against a production build. A production preview uses the last built files, so rebuild it after source changes. Existing installed clients may need to close/reopen to activate a new service worker.
 

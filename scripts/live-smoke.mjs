@@ -6,7 +6,7 @@ const page = await browser.newPage({ viewport: { width: 440, height: 956 }, devi
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 await page.goto('http://localhost:5173')
-await page.getByRole('button', { name: 'Settings', exact: true }).click()
+await page.getByRole('tab', { name: 'Settings', exact: true }).click()
 let snapshots = []
 for (let attempt = 0; attempt < 90; attempt++) {
     await page.waitForTimeout(10000)
@@ -43,9 +43,9 @@ for (let attempt = 0; attempt < 90; attempt++) {
     )
     if (snapshots.length === 3) break
 }
-await page.getByRole('button', { name: 'Settings', exact: true }).click()
+await page.getByRole('tab', { name: 'Settings', exact: true }).click()
 await page.screenshot({ path: 'artifacts/live-settings.png', fullPage: true })
-await page.getByRole('button', { name: 'Routes', exact: true }).click()
+await page.getByRole('tab', { name: 'Routes', exact: true }).click()
 await page.getByRole('textbox', { name: 'Route number' }).fill('1A')
 await page.screenshot({ path: 'artifacts/live-search.png', fullPage: true })
 if (await page.locator('.route-row').count()) {

@@ -168,7 +168,7 @@ for (const [name, engine] of [
             throw error
         }
         await page.locator('.bookmark-card').waitFor()
-        await page.getByRole('button', { name: 'Routes', exact: true }).click()
+        await page.getByRole('tab', { name: 'Routes', exact: true }).click()
         // Production/offline shell must retain navigation with the search keypad open.
         const navigation = page.getByRole('navigation')
         if (!(await navigation.isVisible())) throw new Error('Search hid bottom navigation')
@@ -201,9 +201,9 @@ for (const [name, engine] of [
         const theme = await page.locator('html').getAttribute('data-theme')
         if (
             manifest.display !== 'standalone' ||
-            manifest.theme_color !== '#f6f8fc' ||
-            manifest.background_color !== '#f6f8fc' ||
-            theme !== 'blue' ||
+            manifest.theme_color !== '#f5f5f7' ||
+            manifest.background_color !== '#f5f5f7' ||
+            !['light', 'dark'].includes(theme) ||
             overflow ||
             errors.length
         )

@@ -1,6 +1,6 @@
 # Requirements and implementation status
 
-Last updated: 18 November 2026. This is the current behavior and verification scope; Git retains earlier implementation
+Last updated: 1 December 2026. This is the current behavior and verification scope; Git retains earlier implementation
 history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
 deployment, and [API research](API-RESEARCH.md) for operator contracts and dated observations.
 
@@ -9,14 +9,14 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 | Area                     | Behavior                                                                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Operators                | KMB / Long Win, Citybus and New Lantao Bus; provider-specific route, direction, service and stop identities                                              |
-| Languages and appearance | English and Traditional Chinese; five persisted theme colours with blue as default; system light/dark appearance                                         |
+| Languages and appearance | English and Traditional Chinese; Automatic (device), Light and Dark appearance                                                                           |
 | Home Screen app          | Standalone manifest, install icons, safe areas, production offline shell and user-controlled app updates                                                 |
 | Saved                    | Stop arrival cards, arbitrary named groups, edit/remove and persistent up/down ordering; filtering a group leaves other bookmarks in place               |
 | Routes                   | Offline substring search with exact matches first, operator filters, paginated results and direction-specific stop lists                                 |
 | Keypad                   | Catalogue-derived letters, reserved space for hidden letters, fixed number/action key positions, disabled invalid digits, clear/backspace and show/hide  |
 | Direction switch         | Opens a uniquely matched opposite journey and clears expanded stops; preserves provider/service identities and handles NLB's separate route IDs          |
 | Nearby                   | User-triggered location, permission/error state, accuracy and up to 40 closest stops within 1 km; coordinates remain on device                           |
-| Settings                 | Language/theme, provider and TD download status/timestamps, manual refresh, backup export/import, installation and app-update controls                   |
+| Settings                 | Language/appearance, provider and TD download status/timestamps, manual refresh, backup export/import, installation and app-update controls              |
 | Catalogue downloads      | Automatic worker import, independent atomic provider commits, retry/backoff, resumable checkpoints and usable previous snapshots during refresh          |
 | Citybus availability     | Early searchable index and on-demand cached route details before full import completes; optional validated shared snapshot with official-import fallback |
 | Joint routes             | Automatic TD membership, conservative journey/stop matching, combined itineraries/arrivals, partial-data notices and preserved old bookmarks             |
@@ -25,12 +25,7 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 
 ## Arrival correctness and presentation
 
-The interface uses a CSS Liquid Glass-inspired finish: a floating capsule navigation bar, matte operator-coloured
-route plates and content cards, translucent search/keypad controls and a frosted save sheet. Header and
-tab chrome use backdrop blur and a translucent tint, with a stronger material on sheets. It follows all five theme
-palettes and system light/dark appearance. Reduced-transparency and higher-contrast preferences use opaque surfaces;
-unsupported backdrop-filter browsers retain opaque defaults. Features, text, data contracts and navigation behavior
-are unchanged.
+The interface uses neutral surfaces with a blue interaction accent. The bottom navigation, operator filter and route actions use the upstream Liquid Glass package. Operator badges keep their identifying colours.
 
 - Route details prefix the destination heading with **To / 往** in the selected language.
 - All panels sort supplied predictions chronologically before taking the first three. Equal-time departures remain
@@ -68,9 +63,7 @@ versions remain independent of app release numbers.
 
 ## Data preservation
 
-Bookmarks, language and theme are local to the browser/app, separate from replaceable route snapshots. Blue is the
-default for new users and older records/backups without a theme. Explicitly saved colours, including green, remain
-unchanged. The favicon and Home Screen icons use the blue brand. Older user data
+Bookmarks, language and appearance are local to the browser/app, separate from replaceable route snapshots. Older backups and new installations default to Automatic. Legacy palette and glass preferences are ignored for rendering. The favicon and Home Screen icons use the blue brand. Older user data
 and backups remain supported. Invalid imports do not overwrite existing data; valid imports merge by bookmark ID with
 imported values winning conflicts. Existing positions remain, new IDs append in import order, and imported preferences
 are restored. Exports preserve bookmark order.
@@ -430,3 +423,7 @@ Verification passed with 163 unit tests and 50 selected browser cases across des
 emulated mobile WebKit. The bookmark regression measured alignment within one CSS pixel on a repeated
 stop visit. Production offline and update smoke tests passed in both engines, including two open
 tabs updating to the same release. Physical iPhone behavior remains unverified.
+
+## Appearance update — 1 December 2026
+
+Version 1.4.0 replaces the custom glass implementation with upstream Liquid Glass controls and adds Automatic, Light and Dark settings. The full browser run passed 119 tests with one Chromium-only Lighthouse check skipped on WebKit. All 156 unit tests passed. Production offline reload and explicit update checks passed in Chromium and WebKit. The [Safari comparison](GLASS.md) describes the visual differences and device limits.

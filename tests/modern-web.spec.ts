@@ -62,9 +62,9 @@ test('navigation titles and filter states follow the visible screen and language
     await navigateTab(page, 'Routes')
     await expect(page).toHaveTitle('Routes | Bus Coming')
     await expect(page.getByRole('search')).toHaveCount(1)
-    const operators = page.getByRole('group', { name: 'All operators' })
-    await expect(operators.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
-        'aria-pressed',
+    const operators = page.getByRole('tablist', { name: 'All operators' })
+    await expect(operators.getByRole('tab', { name: 'All', exact: true })).toHaveAttribute(
+        'aria-selected',
         'true',
     )
     const keypad = page.getByRole('button', { name: 'Hide keypad' })

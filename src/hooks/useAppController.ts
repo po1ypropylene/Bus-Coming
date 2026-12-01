@@ -1,4 +1,3 @@
-import { useGlass } from './useGlass'
 import { jointRoutes } from '../services/joint/matching'
 import { useAppUpdate } from './useAppUpdate'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -27,8 +26,7 @@ export function useAppController() {
         refresh,
     } = useCatalog()
     const { user, saveError, updateUser } = useUserData()
-    useTheme(user.theme)
-    useGlass(user.glass)
+    useTheme(user.appearance)
     const [tab, setTab] = useState<Tab>('saved')
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null)
     const [selectedStop, setSelectedStop] = useState<string | null>(null)

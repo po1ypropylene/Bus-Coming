@@ -1,3 +1,4 @@
+import { GlassButton } from '@zakisheriff/liquid-glass'
 import { RouteStickyHeader } from '../components/routes/RouteStickyHeader'
 import { oppositeRoute } from '../utils/routeDirection'
 import { ArrowLeft, ArrowRightLeft } from 'lucide-react'
@@ -81,14 +82,12 @@ function RouteDetails({ route }: { route: Route }) {
     const destination = last ? (last.api?.stop.name ?? last.stop.name) : currentRoute.destination
     return (
         <>
-            <button
-                className="back-button glass-circle"
+            <GlassButton
+                className="back-button"
                 aria-label={t[tab]}
+                icon={<ArrowLeft size={18} />}
                 onClick={() => setSelectedRoute(null)}
-            >
-                <ArrowLeft size={18} />
-                <span className="visually-hidden">{t[tab]}</span>
-            </button>
+            />
             <section className="route-heading">
                 <RouteBadge route={currentRoute} />
                 <div className="route-heading-copy">
@@ -101,20 +100,13 @@ function RouteDetails({ route }: { route: Route }) {
                     </p>
                 </div>
                 {reverse && (
-                    <button
-                        className="text-button direction-switch glass-circle"
+                    <GlassButton
+                        className="direction-switch"
+                        icon={<ArrowRightLeft size={18} />}
                         onClick={() => openRoute(reverse)}
                         aria-label={`${t.flipDirection}: ${reverse.destination[lang]}`}
                         title={`${t.flipDirection}: ${reverse.destination[lang]}`}
-                    >
-                        <ArrowRightLeft size={18} />
-                        <span>
-                            {t.flipDirection}
-                            <small>
-                                {t.toward} {reverse.destination[lang]}
-                            </small>
-                        </span>
-                    </button>
+                    />
                 )}
             </section>
             <RouteStickyHeader title={`${currentRoute.number} · ${destination[lang]}`}>

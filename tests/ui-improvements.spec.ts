@@ -292,11 +292,11 @@ test('saving and removing a favourite persist without losing preferences', async
     await page.getByRole('button', { name: 'Remove saved stop', exact: true }).click()
     await page.reload()
     await expect(page.locator('.bookmark-card')).toHaveCount(0)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', /^(light|dark)$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
-test('all five themes pass AA text contrast and accessibility on every tab in both appearances', async ({
+test('neutral surfaces pass AA text contrast and accessibility on every tab in both appearances', async ({
     page,
 }) => {
     test.setTimeout(180000)
@@ -308,7 +308,8 @@ test('all five themes pass AA text contrast and accessibility on every tab in bo
     const measurements: unknown[] = []
     for (const scheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: scheme })
-        for (const theme of ['Green', 'Blue', 'Yellow', 'Red', 'Purple']) {
+        {
+            const theme = 'Automatic'
             await navigateTab(page, 'Settings')
             await page.getByRole('radio', { name: theme, exact: true }).check()
             const tokens = await page.evaluate(() => {

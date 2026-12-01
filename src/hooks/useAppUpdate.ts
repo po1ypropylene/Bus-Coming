@@ -4,7 +4,7 @@ export function useAppUpdate() {
     const [status, setStatus] = useState<'idle' | 'checking' | 'current' | 'ready' | 'error'>(
         'idle',
     )
-    const registration = useRef<ServiceWorkerRegistration | null>(null)
+    const applyRef = useRef<() => void>(() => {})
     const checkRef = useRef<() => Promise<void>>(async () => {})
 
     useEffect(() => {
@@ -12,15 +12,38 @@ export function useAppUpdate() {
         let disposed = false
         let checking = false
         let lastCheck = 0
-        let hadController = !!navigator.serviceWorker.controller
+        let pageController = navigator.serviceWorker.controller
+        let registration: ServiceWorkerRegistration | null = null
+        let applying: ServiceWorker | null = null
         const cleanups: (() => void)[] = []
+        const waitingUpdate = () => registration?.active && registration.waiting
+        const controllerReplaced = () =>
+            !!pageController &&
+            !!navigator.serviceWorker.controller &&
+            navigator.serviceWorker.controller !== pageController
         const updateStatus = (next: typeof status) => {
-            if (!disposed) setStatus((previous) => (previous === 'ready' ? previous : next))
+            if (!disposed) setStatus(waitingUpdate() || controllerReplaced() ? 'ready' : next)
         }
         const controllerChanged = () => {
-            // First installation needs no reload. A changed controller means this page is old.
-            if (hadController) updateStatus('ready')
-            hadController = true
+            pageController ??= navigator.serviceWorker.controller
+            if (applying && navigator.serviceWorker.controller === applying) {
+                applying = null
+                window.location.reload()
+                return
+            }
+            updateStatus('current')
+        }
+        applyRef.current = () => {
+            if (applying && applying.state !== 'redundant') return
+            const waiting = waitingUpdate()
+            if (waiting) {
+                applying = waiting
+                waiting.postMessage({ type: 'SKIP_WAITING' })
+            } else if (controllerReplaced()) {
+                window.location.reload()
+            } else {
+                updateStatus('current')
+            }
         }
         navigator.serviceWorker.addEventListener('controllerchange', controllerChanged)
         const registered = navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
@@ -33,8 +56,7 @@ export function useAppUpdate() {
                 if (!navigator.onLine) throw new Error('Offline')
                 const reg = await registered
                 await reg.update()
-                if (reg.waiting) updateStatus('ready')
-                else if (!reg.installing) updateStatus('current')
+                if (!reg.installing) updateStatus('current')
             } catch {
                 updateStatus('error')
             } finally {
@@ -45,13 +67,13 @@ export function useAppUpdate() {
         void registered
             .then((reg) => {
                 if (disposed) return
-                registration.current = reg
+                registration = reg
                 const watch = () => {
                     const worker = reg.installing
                     if (!worker) return
                     const changed = () => {
-                        if (worker.state === 'installed')
-                            updateStatus(reg.waiting ? 'ready' : 'current')
+                        if (worker.state === 'installed' || worker.state === 'activated')
+                            updateStatus('current')
                         if (worker.state === 'redundant') updateStatus('error')
                     }
                     worker.addEventListener('statechange', changed)
@@ -60,7 +82,7 @@ export function useAppUpdate() {
                 reg.addEventListener('updatefound', watch)
                 cleanups.push(() => reg.removeEventListener('updatefound', watch))
                 watch()
-                if (reg.waiting) updateStatus('ready')
+                if (waitingUpdate()) updateStatus('current')
                 else void check()
             })
             .catch(() => updateStatus('error'))
@@ -73,6 +95,7 @@ export function useAppUpdate() {
         const timer = window.setInterval(resume, 60 * 60 * 1000)
         return () => {
             disposed = true
+            applyRef.current = () => {}
             checkRef.current = async () => {}
             cleanups.forEach((cleanup) => cleanup())
             clearInterval(timer)
@@ -83,24 +106,10 @@ export function useAppUpdate() {
         }
     }, [])
 
-    function applyUpdate() {
-        const waiting = registration.current?.waiting
-        if (!waiting) {
-            window.location.reload()
-            return
-        }
-        navigator.serviceWorker.addEventListener(
-            'controllerchange',
-            () => window.location.reload(),
-            { once: true },
-        )
-        waiting.postMessage({ type: 'SKIP_WAITING' })
-    }
-
     return {
         status,
         supported: import.meta.env.PROD && 'serviceWorker' in navigator,
         check: () => checkRef.current(),
-        applyUpdate,
+        applyUpdate: () => applyRef.current(),
     }
 }

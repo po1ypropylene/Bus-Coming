@@ -1,7 +1,7 @@
 import { useGlass } from './useGlass'
 import { jointRoutes } from '../services/joint/matching'
 import { useAppUpdate } from './useAppUpdate'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCatalog } from './useCatalog.ts'
 import { strings } from '../i18n'
 import { type Bookmark, type Route, type Stop, type Tab } from '../types/transit'
@@ -32,6 +32,7 @@ export function useAppController() {
     const [tab, setTab] = useState<Tab>('saved')
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null)
     const [selectedStop, setSelectedStop] = useState<string | null>(null)
+    const bookmarkEtaAnchorRef = useRef<{ key: string; top: number } | null>(null)
     const [saveItem, setSaveItem] = useState<Bookmark | null>(null)
     const [activeGroup, setActiveGroup] = useState('')
     const [notice, setNotice] = useState('')
@@ -79,16 +80,20 @@ export function useAppController() {
     }, [notice])
 
     function navigate(next: Tab) {
+        bookmarkEtaAnchorRef.current = null
         setTab(next)
         setSelectedRoute(null)
         setSelectedStop(null)
         window.scrollTo({ top: 0 })
     }
 
-    function openRoute(route: Route, stop?: { id: string; seq: number }) {
+    function openRoute(route: Route, stop?: { id: string; seq: number; etaTop?: number }) {
         setSelectedRoute(route)
-        setSelectedStop(stop ? `${stop.id}:${stop.seq}` : null)
-        window.scrollTo({ top: 0 })
+        const key = stop ? `${stop.id}:${stop.seq}` : null
+        setSelectedStop(key)
+        bookmarkEtaAnchorRef.current =
+            key && stop?.etaTop !== undefined ? { key, top: stop.etaTop } : null
+        if (!bookmarkEtaAnchorRef.current) window.scrollTo({ top: 0 })
     }
 
     function bookmark(route: Route, stop: Stop, seq: number) {
@@ -142,6 +147,7 @@ export function useAppController() {
         updateUser,
         navigate,
         openRoute,
+        bookmarkEtaAnchorRef,
         bookmark,
         currentRoute,
         ...search,

@@ -849,3 +849,44 @@ test('Settings footer uses the package version in both languages', async ({ page
     await page.getByRole('button', { name: 'Language', exact: true }).click()
     await expect(page.locator('.about')).toContainText(`Bus Coming · v${version}`)
 })
+
+test('opening a saved visit keeps its ETA at the same viewport height', async ({ page }) => {
+    const visits = Array.from({ length: 30 }, (_, i) => ({ id: stop.id, seq: i + 1 }))
+    const itinerary = { ...route, stops: visits }
+    await page.addInitScript(
+        ({ route, stop }) => {
+            localStorage.setItem(
+                'bus-coming-user-v1',
+                JSON.stringify({
+                    version: 1,
+                    language: 'en',
+                    bookmarks: [2, 18, 25].map((seq) => ({
+                        id: `${route.id}:${stop.id}:${seq}`,
+                        routeId: route.id,
+                        stopId: stop.id,
+                        seq,
+                        route,
+                        stop,
+                        group: '',
+                    })),
+                }),
+            )
+        },
+        { route: itinerary, stop },
+    )
+    await seed(page, 2, { route: itinerary, stop })
+    const bookmark = page.locator('.bookmark-card').nth(1)
+    await expect(bookmark.locator('.arrival-skeleton')).toHaveCount(0)
+    await bookmark
+        .locator('.bookmark-route')
+        .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const before = await bookmark.locator('.arrival-panel').boundingBox()
+    await bookmark.locator('.bookmark-route').click()
+    const visit = page.locator('.stop-row').nth(17)
+    await expect(visit.locator('.stop-main')).toHaveAttribute('aria-expanded', 'true')
+    await expect
+        .poll(async () =>
+            Math.abs((await visit.locator('.arrival-panel').boundingBox())!.y - before!.y),
+        )
+        .toBeLessThanOrEqual(1)
+})

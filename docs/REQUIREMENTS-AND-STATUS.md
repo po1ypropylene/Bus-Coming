@@ -421,3 +421,12 @@ No current live operator audit, published screenshot refresh or deployment was p
 WebKit remains emulation; physical Safari/iPhone blur, VoiceOver, large text, safe areas and hardware
 performance still require device validation. Hosting security headers require separate verification
 against the actual application host.
+
+Version 1.3.8 keeps the bookmarked ETA at its previous screen height when opening the full route,
+within the available scroll range. First-time service worker installation and duplicate controller
+notifications no longer qualify as available updates.
+
+Verification passed with 163 unit tests and 50 selected browser cases across desktop Chromium and
+emulated mobile WebKit. The bookmark regression measured alignment within one CSS pixel on a repeated
+stop visit. Production offline and update smoke tests passed in both engines, including two open
+tabs updating to the same release. Physical iPhone behavior remains unverified.

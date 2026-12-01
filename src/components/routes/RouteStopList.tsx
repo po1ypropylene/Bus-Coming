@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Bookmark as BookmarkIcon, ChevronRight } from 'lucide-react'
 import { useApp } from '../../app/AppContext'
 import { ArrivalPanel } from '../arrivals/ArrivalPanel'
@@ -16,7 +17,20 @@ export function RouteStopList({
     entries: DisplayStop[]
     stops: Record<string, Stop>
 }) {
-    const { selectedStop, setSelectedStop, user, bookmark, lang, tc, t } = useApp()
+    const { bookmarkEtaAnchorRef, selectedStop, setSelectedStop, user, bookmark, lang, tc, t } =
+        useApp()
+    const expandedRow = useRef<HTMLElement>(null)
+    useLayoutEffect(() => {
+        const anchor = bookmarkEtaAnchorRef.current
+        const panel = expandedRow.current?.querySelector('.arrival-panel')
+        if (anchor && anchor.key === selectedStop && panel) {
+            window.scrollBy({
+                top: panel.getBoundingClientRect().top - anchor.top,
+                behavior: 'instant',
+            })
+            bookmarkEtaAnchorRef.current = null
+        }
+    })
     return (
         <div className="stop-list">
             {entries.map(({ key, stop, api }, index) => {
@@ -31,6 +45,7 @@ export function RouteStopList({
                     )
                 return (
                     <article
+                        ref={expanded ? expandedRow : undefined}
                         key={`${key}:${index}`}
                         className={`stop-row ${expanded ? 'expanded' : ''}`}
                     >

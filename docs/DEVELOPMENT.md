@@ -419,3 +419,11 @@ from constructed UI fixtures. Browser tests use a shared context fixture to bloc
 downloads; individual tests can supply explicit timetable fixtures. Production offline tests separately
 exercise the service worker. Physical iPhone rendering, memory use and suspended-app behavior still
 need device verification.
+
+Opening a bookmark records the ETA panel's viewport offset for that navigation. The route aligns
+the expanded visit once it renders, matching both stop ID and sequence. The browser clamps scrolling
+at document boundaries.
+
+The update banner requires a waiting worker with an active predecessor or a controller that replaced
+the one serving this page. First installation and repeated notifications for the same controller
+leave the current page open. A user-requested activation reloads after the controller changes.

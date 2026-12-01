@@ -13,7 +13,7 @@ export function useRouteVariants(
     jointNumbers?: readonly string[],
 ) {
     const [manual, setManual] = useState<string | null>(null)
-    const [anchor] = useState(() => selectedStop?.split(':').slice(0, 2).join(':'))
+    const [anchor] = useState(() => selectedStop)
     const [now, setNow] = useState(Date.now)
     useEffect(() => {
         const update = () => setNow(Date.now())
@@ -29,7 +29,8 @@ export function useRouteVariants(
         [route, family, stops, catalog, jointNumbers],
     )
     const eligible = options.filter(
-        ({ entries }) => !anchor || entries.some((e) => e.api?.stop.id === anchor),
+        ({ entries }) =>
+            !anchor || entries.some((e) => e.api && `${e.api.stop.id}:${e.api.seq}` === anchor),
     )
     const automatic = catalog
         ? defaultVariant(

@@ -139,9 +139,16 @@ export function SavedPage() {
                                         </div>
                                         <button
                                             className="bookmark-route"
-                                            onClick={() =>
-                                                openRoute(route, { id: stop.id, seq: b.seq })
-                                            }
+                                            onClick={(event) => {
+                                                const panel = event.currentTarget
+                                                    .closest('article')
+                                                    ?.querySelector('.arrival-panel')
+                                                openRoute(route, {
+                                                    id: stop.id,
+                                                    seq: b.seq,
+                                                    etaTop: panel?.getBoundingClientRect().top,
+                                                })
+                                            }}
                                         >
                                             <RouteBadge route={route} />
                                             <span>

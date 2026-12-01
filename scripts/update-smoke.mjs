@@ -48,11 +48,18 @@ for (const [name, engine] of [
     await new Promise((resolve) => server.listen(4182, '127.0.0.1', resolve))
     const browser = await engine.launch()
     try {
-        const page = await browser.newPage()
+        const context = await browser.newContext()
+        const page = await context.newPage()
         await page.route('https://**/*', (req) => req.abort())
         await page.goto('http://127.0.0.1:4182')
         await page.evaluate(() => navigator.serviceWorker.ready)
         await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+        const updateButton = page.getByRole('button', { name: 'Update and reload', exact: true })
+        // Even a repeated notification for the same controller must leave first-time users alone.
+        await page.evaluate(() =>
+            navigator.serviceWorker.dispatchEvent(new Event('controllerchange')),
+        )
+        await expect(updateButton).toHaveCount(0)
         await page.evaluate(() =>
             localStorage.setItem(
                 'bus-coming-user-v1',
@@ -74,6 +81,11 @@ for (const [name, engine] of [
         await page.getByRole('button', { name: 'Settings', exact: true }).click()
         await page.getByRole('button', { name: 'Check for app updates', exact: true }).click()
         await expect(page.getByText('This app is up to date.', { exact: true })).toBeVisible()
+        const otherTab = await context.newPage()
+        await otherTab.route('https://**/*', (req) => req.abort())
+        await otherTab.goto('http://127.0.0.1:4182')
+        await expect(otherTab.locator('meta[name="test-release"]')).toHaveAttribute('content', '2')
+        await page.bringToFront()
         release = 3
         await page.clock.install({ time: new Date(Date.now() + 61000) })
         await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
@@ -82,6 +94,17 @@ for (const [name, engine] of [
         ).toBeVisible({ timeout: 30000 })
         await page.getByRole('button', { name: 'Update and reload', exact: true }).click()
         await expect(page.locator('meta[name="test-release"]')).toHaveAttribute('content', '3')
+        await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+        await page.evaluate(() =>
+            navigator.serviceWorker.dispatchEvent(new Event('controllerchange')),
+        )
+        await expect(updateButton).toHaveCount(0)
+        await otherTab.bringToFront()
+        const otherUpdate = otherTab.getByRole('button', { name: 'Update and reload', exact: true })
+        await expect(otherUpdate).toBeVisible()
+        await otherUpdate.click()
+        await expect(otherTab.locator('meta[name="test-release"]')).toHaveAttribute('content', '3')
+        await expect(otherUpdate).toHaveCount(0)
         console.log(
             `${name}: production upgrade, explicit reload, preference preservation, current-version and resume checks PASS`,
         )

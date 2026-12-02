@@ -11,9 +11,6 @@
     --warning: #805314;
     --nav-height: 72px;
     --nav-bottom: 10px;
-    --nav-clearance: calc(
-        var(--nav-height) + var(--nav-bottom) + env(safe-area-inset-bottom) + 16px
-    );
 }
 
 * {

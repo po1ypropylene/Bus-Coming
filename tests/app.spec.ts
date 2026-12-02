@@ -866,6 +866,13 @@ test('opening and returning from a saved visit preserves the viewport position',
         .toBeLessThanOrEqual(1)
 
     const savedTab = page.getByRole('tab', { name: 'Saved', exact: true })
+    // A glass-control tap can finish at pointerup without delivering a click to React.
+    await page.evaluate(() => {
+        window.addEventListener('click', (event) => event.stopImmediatePropagation(), {
+            capture: true,
+            once: true,
+        })
+    })
     if (test.info().project.use.hasTouch) await savedTab.tap()
     else await savedTab.click()
     await expect(bookmark).toBeVisible()

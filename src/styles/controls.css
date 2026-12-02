@@ -132,4 +132,5 @@
 
 :root[data-theme='dark'] .lg-nav {
     --lg-navigation-fill: rgb(32 32 36 / 76%);
+    --lg-track-active: color-mix(in srgb, var(--accent) 30%, var(--ink));
 }

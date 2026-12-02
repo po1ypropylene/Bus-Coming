@@ -13,7 +13,8 @@ test('save sheet names, focus, dismissal and native submission work in both lang
         const invoker = page.locator('.stop-expanded > button')
         await invoker.focus()
         await invoker.press('Enter')
-        const dialog = page.getByRole('dialog')
+        // A native close hides the dialog before its close event unmounts it.
+        const dialog = page.getByRole('dialog', { includeHidden: true })
         await expect(dialog).toHaveAccessibleName(chinese ? '收藏車站' : 'Save stop')
         const input = dialog.getByRole('textbox')
         await expect(input).toBeFocused()

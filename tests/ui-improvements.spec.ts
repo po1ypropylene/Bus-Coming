@@ -70,6 +70,8 @@ test('last content clears navigation on each tab and details at requested widths
     page,
 }) => {
     await seed(page, 2, { route, stop }, numbers)
+    // A taller control must reserve its actual height after the last row.
+    await page.addStyleTag({ content: '.tab-bar .lg-nav { --lg-item-h: 94px }' })
     for (const width of [360, 390, 768]) {
         await page.setViewportSize({ width, height: 844 })
         for (const tab of ['Saved', 'Nearby', 'Settings', 'Routes']) {

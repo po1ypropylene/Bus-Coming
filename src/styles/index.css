@@ -11,6 +11,7 @@
     --warning: #805314;
     --nav-height: 72px;
     --nav-bottom: 10px;
+    --nav-offset: calc(var(--nav-bottom) + env(safe-area-inset-bottom));
 }
 
 * {

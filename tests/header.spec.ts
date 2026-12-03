@@ -49,6 +49,14 @@ test('compact route header aligns back with the left curve and centres the title
             await page.setViewportSize({ width, height: 568 })
             await page.evaluate(() => window.scrollTo(0, 700))
             await expect(header).toBeVisible()
+            // Mid-route, the bottom strip must also shield hidden stop controls from taps.
+            expect(
+                await page.evaluate(() =>
+                    [1, innerWidth / 2, innerWidth - 2].every((x) =>
+                        document.elementFromPoint(x, innerHeight - 2)?.closest('.tab-bar'),
+                    ),
+                ),
+            ).toBe(true)
             const back = header.getByRole('button')
             await expect(back).toHaveAccessibleName(language === 'en' ? 'Routes' : '路線')
             const bounds = (await header.boundingBox())!

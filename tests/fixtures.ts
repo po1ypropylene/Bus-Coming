@@ -20,6 +20,17 @@ export const route = {
     stops: [{ id: stop.id, seq: 1 }],
 }
 
+// Match Vite's timestamped stylesheets after a hot reload as well as the initial URLs.
+export async function simulatePhoneInsets(page: Page) {
+    await page.route('**/src/styles/*.css*', async (request) => {
+        const response = await request.fetch()
+        const body = (await response.text())
+            .replaceAll('env(safe-area-inset-top)', '62px')
+            .replaceAll('env(safe-area-inset-bottom)', '34px')
+        await request.fulfill({ response, body })
+    })
+}
+
 export async function seed(page: Page, version = 2, fixture = { route, stop }, numbers?: string[]) {
     await page
         .context()

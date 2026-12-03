@@ -1,7 +1,7 @@
 .app-shell {
     max-width: 1100px;
     margin: auto;
-    padding: 0 48px calc(var(--nav-bottom) + env(safe-area-inset-bottom));
+    padding: 0 48px var(--nav-offset);
 }
 
 .app-header {
@@ -468,7 +468,7 @@ h1 {
 
 .tab-bar {
     position: sticky;
-    bottom: calc(var(--nav-bottom) + env(safe-area-inset-bottom));
+    bottom: var(--nav-offset);
     min-height: var(--nav-height);
     margin-inline: auto;
     z-index: 20;
@@ -480,6 +480,28 @@ h1 {
     padding: 7px;
     border-radius: 24px;
     box-shadow: 0 8px 40px #142e2110;
+}
+
+/* Fade the scrolling page behind the glass, then cover the entire home indicator area. */
+.tab-bar::before,
+.tab-bar::after {
+    content: '';
+    position: fixed;
+    inset-inline: 0;
+    z-index: -1;
+}
+
+.tab-bar::before {
+    bottom: var(--nav-offset);
+    height: 48px;
+    background: linear-gradient(transparent, var(--bg) 90%);
+    pointer-events: none;
+}
+
+.tab-bar::after {
+    bottom: 0;
+    height: var(--nav-offset);
+    background: var(--bg);
 }
 
 .tab {
@@ -1607,7 +1629,6 @@ progress {
     }
 
     .tab-bar {
-        bottom: calc(var(--nav-bottom) + env(safe-area-inset-bottom));
         padding: 5px;
         border-radius: 23px;
     }
@@ -1986,6 +2007,11 @@ progress {
         align-self: start;
         overflow-y: auto;
         overscroll-behavior-y: contain;
+    }
+
+    .route-search-shell .tab-bar::before,
+    .route-search-shell .tab-bar::after {
+        content: none;
     }
 
     .route-search-shell .tab-bar {

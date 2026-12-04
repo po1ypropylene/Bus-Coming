@@ -1,6 +1,6 @@
 # Requirements and implementation status
 
-Last updated: 1 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
+Last updated: 4 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
 deployment, and [API research](API-RESEARCH.md) for operator contracts and dated observations.
 
 ## Implemented behavior
@@ -27,6 +27,8 @@ Opening a bookmark expands the saved visit and aligns its ETA with the card. Tap
 Citybus offers a timetable variant picker only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. Joint journeys keep their combined itinerary.
 
 ## Arrival correctness and presentation
+
+On route stops and Saved cards, **Other routes at this stop** expands arrivals for other visits at the same operator stop ID. The current visit stays above the list. Route number uses numeric order. Destination uses the displayed language and breaks ties by route number. Repeated visits retain their sequence. The list requires the operator’s complete local catalogue and hides when there are no other visits.
 
 The interface uses neutral surfaces with a blue interaction accent. The bottom navigation, operator filter and route actions use the upstream Liquid Glass package. Operator badges keep their identifying colours.
 
@@ -77,6 +79,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.6.0 passed the production build, lint, formatting, 157 unit tests and toolchain checks. The app, arrival replacement and accessibility suites passed 39 cases across Chromium and simulated mobile WebKit, with the Chromium-only Lighthouse case skipped on WebKit. Both browsers also passed the expanded Traditional Chinese Saved check. These checks used fixtures. Physical iPhone and live operator behavior remain unverified for this feature.
 
 - Nearby uses straight-line distance. Routes, stop metadata and online predictions depend on operator coverage. Ambiguous joint stops and timetable variants can have partial or unavailable arrivals.
 - Local bookmarks have no cloud sync. Browser eviction or reinstall can remove them. Safari and the installed Home Screen app can use separate storage. Export/import transfers them.

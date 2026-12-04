@@ -13,7 +13,7 @@ import {
     Trash2,
 } from 'lucide-react'
 import { useApp } from '../app/AppContext'
-import { ArrivalPanel } from '../components/arrivals/ArrivalPanel'
+import { StopArrivals } from '../components/arrivals/ArrivalPanel'
 import { DownloadCard } from '../components/catalog/DownloadCard'
 import { JourneyArt } from '../components/illustrations/JourneyArt'
 import { RouteBadge } from '../components/routes/RouteBadge'
@@ -160,7 +160,7 @@ export function SavedPage() {
                                             <ChevronRight size={18} />
                                         </button>
                                         {available ? (
-                                            <ArrivalPanel
+                                            <StopArrivals
                                                 key={`${b.id}:${lang}`}
                                                 route={route}
                                                 stop={stop}

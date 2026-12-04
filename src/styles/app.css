@@ -2259,6 +2259,27 @@ progress {
     font-weight: 650;
 }
 
+.other-routes {
+    display: grid;
+    gap: 16px;
+    padding-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.other-route-heading,
+.other-routes label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.other-routes label select {
+    flex: 1;
+}
+
+.other-routes select,
 .variant-picker select {
     width: 100%;
     min-width: 0;

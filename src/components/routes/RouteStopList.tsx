@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Bookmark as BookmarkIcon, ChevronRight } from 'lucide-react'
 import { useApp } from '../../app/AppContext'
-import { ArrivalPanel } from '../arrivals/ArrivalPanel'
+import { StopArrivals } from '../arrivals/ArrivalPanel'
 import type { Route, Stop } from '../../types/transit'
 
 export interface DisplayStop {
@@ -65,7 +65,7 @@ export function RouteStopList({
                             <div className="stop-expanded">
                                 {api ? (
                                     <>
-                                        <ArrivalPanel
+                                        <StopArrivals
                                             key={`${api.route.id}:${key}:${lang}`}
                                             route={api.route}
                                             knownStops={stops}

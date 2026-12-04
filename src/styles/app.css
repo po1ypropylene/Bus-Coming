@@ -930,7 +930,7 @@ h1 {
 
 .arrival-panel {
     position: relative;
-    padding: 12px 15px;
+    padding: 4px 12px 8px;
     background: var(--soft);
     border-radius: 13px;
     container-type: inline-size;
@@ -969,7 +969,7 @@ h1 {
 .arrival-times {
     display: flex;
     gap: 27px;
-    padding: 12px 0 7px;
+    padding: 2px 0 4px;
 }
 
 .arrival-time {
@@ -2136,7 +2136,7 @@ progress {
 }
 
 .arrival-foot {
-    padding-top: 8px;
+    padding-top: 2px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -2255,41 +2255,112 @@ progress {
     border-radius: 16px;
 }
 
-.variant-picker label {
-    font-weight: 650;
+.variant-picker > * {
+    min-width: 0;
 }
 
-.other-routes {
-    display: grid;
-    gap: 16px;
-    padding-bottom: 12px;
+.variant-menu .lg-menu-anchor,
+.variant-menu .lg-button[data-icon-only] {
+    width: 100%;
+}
+
+.variant-menu .lg-button__icon {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding-inline: 16px;
+    font-size: 14px;
+}
+
+.variant-menu .lg-button__icon span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.variant-menu .lg-button__icon > svg {
+    width: 18px;
+    flex-shrink: 0;
+}
+
+.variant-menu .lg-menu-surface,
+.variant-menu .lg-menu__content {
+    touch-action: pan-y;
+}
+
+.variant-menu .lg-menu__content {
+    max-height: 55dvh;
+    overflow-y: auto;
+}
+
+.variant-menu .lg-menu__item {
+    padding-block: 10px;
+    touch-action: pan-y;
+}
+
+.variant-menu .lg-menu__label {
+    white-space: normal;
     overflow-wrap: anywhere;
 }
 
-.other-route-heading,
-.other-routes label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.other-routes-toggle.lg-button {
+    width: 100%;
+    margin-block: 8px;
     font-size: 14px;
+}
+
+.other-routes {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
     margin-bottom: 8px;
 }
 
-.other-routes label select {
-    flex: 1;
+.other-routes th,
+.other-routes td {
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
 }
 
-.other-routes select,
-.variant-picker select {
+.other-routes thead th {
+    padding-block: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.other-routes .lg-button {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.other-routes td:nth-child(2) {
     width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 10px;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font: inherit;
+    overflow-wrap: anywhere;
+}
+
+.other-routes tr > :last-child {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.other-routes .route-badge {
+    min-width: 44px;
+    height: 28px;
+    font-size: 15px;
+    border-radius: 7px;
+}
+
+.other-routes small {
+    display: block;
+    max-width: 9ch;
+    white-space: normal;
+    color: var(--muted);
 }
 
 .variant-picker p {

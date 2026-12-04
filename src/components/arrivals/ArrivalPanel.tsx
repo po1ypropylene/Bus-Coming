@@ -1,10 +1,11 @@
-import { RouteBadge } from '../routes/RouteBadge'
+import { GlassButton } from '@zakisheriff/liquid-glass'
+import { NextDepartures } from './NextDepartures'
 import { otherVisits } from '../../utils/otherVisits'
 import { arrivalAge, arrivalCountdown } from '../../utils/arrivals'
 import { useId, useMemo, useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import type { Copy } from '../../i18n'
-import { company, routeCompany } from '../../i18n'
+import { company } from '../../i18n'
 import { ChevronDown, ChevronUp, RefreshCw } from 'lucide-react'
 import { useArrivals } from '../../hooks/useArrivals'
 import type { Lang, Route, Stop } from '../../types/transit'
@@ -19,63 +20,30 @@ interface PanelProps {
 }
 
 export function StopArrivals(props: PanelProps) {
-    const { snapshots, byRoute, tc } = useApp()
-    const { route, stop, seq, lang, t } = props
+    const { snapshots, byRoute } = useApp()
+    const { route, stop, seq, t } = props
     const [expanded, setExpanded] = useState(false)
-    const [sort, setSort] = useState('number')
     const snapshot = snapshots.find((item) => item.provider === stop.provider)
-    const links = snapshot?.stopRoutes[stop.id] ?? []
-    const hasOthers = links.some((link) => link.routeId !== route.id || link.seq !== seq)
-    const visits = expanded
-        ? otherVisits(links, byRoute, route.id, seq, lang, sort === 'destination')
-        : []
+    const visits = useMemo(
+        () => otherVisits(snapshot?.stopRoutes[stop.id] ?? [], byRoute, route.id, seq),
+        [snapshot, stop.id, byRoute, route.id, seq],
+    )
     const Chevron = expanded ? ChevronUp : ChevronDown
     return (
         <>
             <ArrivalPanel {...props} />
-            {(!snapshot || hasOthers) && (
-                <button
+            {(!snapshot || visits.length > 0) && (
+                <GlassButton
                     type="button"
-                    className="text-button full"
+                    className="other-routes-toggle"
                     aria-expanded={expanded}
                     onClick={() => setExpanded(!expanded)}
                 >
                     {t.otherRoutes} <Chevron size={16} />
-                </button>
+                </GlassButton>
             )}
             {expanded && !snapshot && <p className="muted-text">{t.otherRoutesPending}</p>}
-            {expanded && visits.length > 0 && (
-                <div className="other-routes">
-                    <label>
-                        {t.sortBy}
-                        <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                            <option value="number">{t.routeNumber}</option>
-                            <option value="destination">{t.destination}</option>
-                        </select>
-                    </label>
-                    {visits.map(({ route: other, seq: visit }) => (
-                        <section key={other.id + ':' + visit}>
-                            <div className="other-route-heading">
-                                <RouteBadge route={other} />
-                                <div className="route-copy">
-                                    <strong>
-                                        {t.toward} {other.destination[lang]}
-                                    </strong>
-                                    <small>
-                                        {routeCompany(other, tc)} · {t.from} {other.origin[lang]}
-                                        {other.provider === 'KMB' &&
-                                            other.service !== '1' &&
-                                            ' · ' + t.service + ' ' + other.service}
-                                        {other.stops.filter((item) => item.id === stop.id).length >
-                                            1 && ' · ' + t.stop + ' ' + visit}
-                                    </small>
-                                </div>
-                            </div>
-                            <ArrivalPanel route={other} stop={stop} seq={visit} lang={lang} t={t} />
-                        </section>
-                    ))}
-                </div>
-            )}
+            {expanded && visits.length > 0 && <NextDepartures visits={visits} stop={stop} />}
         </>
     )
 }

@@ -24,26 +24,28 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 
 Opening a bookmark expands the saved visit and aligns its ETA with the card. Tapping the selected Saved tab, using the route back button or swiping right from the left edge returns to the prior list position and selected group.
 
-Citybus offers a timetable variant picker only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. Joint journeys keep their combined itinerary.
+Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. Joint journeys keep their combined itinerary.
 
 ## Arrival correctness and presentation
 
-On route stops and Saved cards, **Other routes at this stop** expands arrivals for other visits at the same operator stop ID. The current visit stays above the list. Route number uses numeric order. Destination uses the displayed language and breaks ties by route number. Repeated visits retain their sequence. The list requires the operator’s complete local catalogue and hides when there are no other visits.
+On route stops and Saved cards, **Other routes at this stop** opens a table below the regular three-arrival card. Each row shows the next timed departure for another visit at the same operator stop ID. Visits without a prediction disappear. Tap the Route or Destination header to sort. Route numbers sort numerically by default. Destination uses the departure’s published destination when available, falls back to the route destination and breaks ties by route number. Repeated visits retain their sequence for ETA filtering.
+
+The table needs the operator’s complete local catalogue. While visible, it checks up to four visits concurrently and refreshes 30 seconds after each batch, including when the table is empty. Failed updates retain the last estimate with a warning.
 
 The interface uses neutral surfaces with a blue interaction accent. The bottom navigation, operator filter and route actions use the upstream Liquid Glass package. Operator badges keep their identifying colours.
 
 - Route details prefix the destination heading with **To / 往** in the selected language.
-- All panels sort supplied predictions chronologically before taking the first three. Equal-time departures remain
+- Regular cards sort supplied predictions chronologically before taking the first three. Equal-time departures remain
   distinct; untimed operator messages are hidden.
 - Intervals up to one minute, including negative estimates, display **Due / 就到** at the same size as numeric predictions. Operator refreshes
   determine when predictions disappear. Overdue predictions are not proof that a bus has passed.
-- Hong Kong clocks, operator remarks and relative fetch age remain visible. All predictions use equal-width horizontal
+- Hong Kong clocks, operator remarks and relative fetch age remain visible. Regular cards use equal-width horizontal
   columns, including different destinations or remarks. Mobile countdowns shrink to fit narrow panels; clocks and
   supplied descriptions remain beneath their prediction, with longer notes wrapping within each column.
 - Mixed departure destinations appear automatically. Tap an ETA card to show or hide supplied destinations,
   including when they are all the same. The choice lasts until the card remounts (including language changes); refresh/retry do not toggle it.
   Keyboard activation and English/Traditional Chinese accessibility labels are supported. Missing destinations stay absent.
-- Requests run only for visible cards in a focused, visible, online document. After each completed request, the next
+- Requests run only for visible cards in a focused, visible, online document. For regular cards, after each completed request the next
   check is scheduled in 15 seconds for successful, non-partial results with one or two timed predictions; full cards,
   empty results, partial results and failures use 30 seconds. A 15-second memory cache and request deduplication limit
   automatic calls. Manual refresh/retry bypasses completed cached responses for every matched operator, sharing any
@@ -79,6 +81,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.7.0 passed the build, formatting, lint, 157 unit tests, toolchain checks and production offline and update checks. Across the full run and a rerun after correcting the save-button test selector, 127 browser cases passed in Chromium and simulated mobile WebKit. The Chromium-only Lighthouse case skipped WebKit. Coverage includes the 320px table, sorting, empty results becoming available, menu keyboard navigation and saved-stop alignment. Physical iPhone and live operator checks remain outstanding.
 
 Version 1.6.0 passed the production build, lint, formatting, 157 unit tests and toolchain checks. The app, arrival replacement and accessibility suites passed 39 cases across Chromium and simulated mobile WebKit, with the Chromium-only Lighthouse case skipped on WebKit. Both browsers also passed the expanded Traditional Chinese Saved check. These checks used fixtures. Physical iPhone and live operator behavior remain unverified for this feature.
 

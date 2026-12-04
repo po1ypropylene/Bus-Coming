@@ -1,6 +1,6 @@
 # Liquid Glass controls
 
-Bus Coming uses the published React package and stylesheet from [Liquid Glass](https://github.com/zakisheriff/Liquid-Glass). The bottom navigation uses `GlassNav`, the operator filter uses `GlassSegmented`, and the expanded route heading uses circular `GlassButton` actions. The package owns the highlights, lens movement and refraction. Transit lists, the keypad and the native save dialog use solid surfaces.
+Bus Coming uses the published React package and stylesheet from [Liquid Glass](https://github.com/zakisheriff/Liquid-Glass). The bottom navigation uses `GlassNav`, the operator filter uses `GlassSegmented`, and the expanded route heading uses circular `GlassButton` actions. The other-routes disclosure and sortable table headers use `GlassButton`. The route variant picker uses `GlassMenu` with checked choices, wrapping labels and vertical scrolling. Prefer the installed library’s controls when they support the interaction and accessibility requirements. The package owns the highlights, lens movement and refraction. Transit lists, the keypad and the native save dialog use solid surfaces.
 
 Automatic follows the device, including changes during an open session. Light and Dark override it for the application, library and native controls. A neutral surface palette uses blue for interaction and separate semantic colours for operators and status. The navigation uses a larger label and contrast-adjusted blue. The operator selector has 44px touch targets. Reduced transparency and increased contrast use opaque materials.
 

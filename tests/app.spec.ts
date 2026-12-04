@@ -21,8 +21,8 @@ test('custom keypad, exact arrival filtering, grouped bookmarks, persistence and
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant')
     await expect(page.locator('.bookmark-route')).toContainText('尖沙咀碼頭')
     await page.getByRole('button', { name: '此站其他路線' }).click()
-    await page.getByLabel('排序方式').selectOption({ label: '目的地' })
-    await expect(page.locator('.other-routes .arrival-time')).toHaveCount(1)
+    await page.getByRole('button', { name: '目的地', exact: true }).click()
+    await expect(page.locator('.other-routes tbody tr')).toHaveCount(1)
     await page.reload()
     await expect(page.getByRole('tab', { name: '收藏', exact: true })).toBeVisible()
     await expect(page.locator('.bookmark-card')).toHaveCount(1)
@@ -901,16 +901,58 @@ test('opening and returning from a saved visit preserves the viewport position',
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(savedY)
 })
 
-test('other routes show filtered arrivals on demand and collapse again', async ({ page }) => {
-    await seed(page)
+test('other routes show only the next timed departure and sort by its destination', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await seed(page, 2, { route, stop }, ['1A', '2', '3', '10'])
+    await page.route('**/eta/ABC/*/1', (request) => {
+        const number = request.request().url().split('/').at(-2)
+        const data = (number === '3' ? [null] : [12, 5]).map((minutes) => ({
+            dir: 'O',
+            seq: 1,
+            service_type: 1,
+            dest_en: number === '10' ? 'Airport' : 'Star Ferry',
+            eta: minutes ? new Date(Date.now() + minutes * 60000).toISOString() : null,
+        }))
+        return request.fulfill({ json: { data } })
+    })
     await openStop(page)
     const toggle = page.getByRole('button', { name: 'Other routes at this stop' })
     await toggle.click()
-    const list = page.locator('.other-routes')
-    await expect(list.locator('.route-badge')).toHaveText('2')
-    await page.getByLabel('Sort by').selectOption('destination')
-    await list.scrollIntoViewIfNeeded()
-    await expect(list.locator('.arrival-time')).toHaveCount(1)
+    const list = page.getByRole('table', { name: 'Other routes at this stop' })
+    const badges = list.locator('.route-badge')
+    await expect(badges).toHaveText(['2', '10'])
+    await expect(list.locator('tbody td:last-child')).toHaveText(['5 min', '5 min'])
+    await list.getByRole('button', { name: 'Destination' }).click()
+    await expect(list.getByRole('columnheader', { name: 'Destination' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+    )
+    await expect(badges).toHaveText(['10', '2'])
+    await expect(list.locator('tbody tr').first()).toContainText('Airport')
+    expect(await list.evaluate((table) => table.getBoundingClientRect().right <= innerWidth)).toBe(
+        true,
+    )
+    for (const button of await list.getByRole('button').all()) {
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    await list.getByRole('button', { name: 'Route' }).click()
+    await expect(badges).toHaveText(['2', '10'])
     await toggle.click()
     await expect(list).toHaveCount(0)
+})
+
+test('an empty next departure table stays available for refresh', async ({ page }) => {
+    await seed(page)
+    await page.clock.install()
+    await page.route('**/eta/ABC/2/1', (request) => request.fulfill({ json: { data: [] } }), {
+        times: 1,
+    })
+    await openStop(page)
+    await page.getByRole('button', { name: 'Other routes at this stop' }).click()
+    await expect(page.getByText('No arrival estimate', { exact: true })).toBeVisible()
+    await expect(page.locator('.other-routes tbody tr')).toHaveCount(0)
+    await page.clock.fastForward(31000)
+    await expect(page.locator('.other-routes tbody tr')).toHaveCount(1)
 })

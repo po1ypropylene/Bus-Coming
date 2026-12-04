@@ -185,12 +185,9 @@ for (const [name, engine] of [
         await page.getByRole('textbox', { name: 'Route number' }).fill('720')
         await page.locator('.route-row').first().click()
         await page.locator('.variant-name').waitFor()
-        if (
-            (await page
-                .getByRole('combobox', { name: 'Route variant', exact: true })
-                .locator('option')
-                .count()) < 5
-        )
+        await page.getByRole('button', { name: 'Route variant', exact: true }).click()
+        await page.getByRole('menu').waitFor()
+        if ((await page.getByRole('menuitemradio').count()) < 5)
             throw new Error('Offline timetable variants were not restored')
         const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth,

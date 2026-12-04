@@ -1,4 +1,4 @@
-import { otherVisits } from './otherVisits'
+import { otherVisits, sortDepartures } from './otherVisits'
 import { describe, expect, it } from 'vitest'
 import type { Bookmark, Route, Stop } from '../types/transit'
 import {
@@ -293,9 +293,14 @@ it('orders exact stop visits numerically or by localized destination with numeri
     const index = new Map(routes.map((item) => [item.id, item]))
     const links = makeSnapshot('KMB', routes, { [stop.id]: stop }).stopRoutes[stop.id]
     const order = (lang: 'en' | 'tc', destination: boolean) =>
-        otherVisits(links, index, route.id, 1, lang, destination).map(
-            (item) => item.route.number + '/' + item.seq,
-        )
+        sortDepartures(
+            otherVisits(links, index, route.id, 1).map((item) => ({
+                ...item,
+                destination: item.route.destination[lang],
+            })),
+            lang,
+            destination,
+        ).map((item) => item.route.number + '/' + item.seq)
     expect(order('en', false)).toEqual(['1/2', '2/1', '2/2', '3/1', '3/2', '10/1', '10/2'])
     expect(order('en', true)).toEqual(['2/1', '2/2', '10/1', '10/2', '1/2', '3/1', '3/2'])
     expect(order('tc', true).indexOf('3/1')).toBeLessThan(order('tc', true).indexOf('2/1'))

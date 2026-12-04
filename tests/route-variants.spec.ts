@@ -103,12 +103,39 @@ async function open720(page: Page) {
     await page.locator('.route-row').click()
 }
 
+test('glass variant menu fits narrow screens and returns focus on Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await prepare(page)
+    await open720(page)
+    const picker = page.getByRole('button', { name: 'Route variant', exact: true })
+    await picker.click()
+    const menu = page.getByRole('menu')
+    await expect(menu.getByRole('menuitemradio').first()).toBeFocused()
+    await expect
+        .poll(() =>
+            menu.evaluate((element) => {
+                const bounds = element.getBoundingClientRect()
+                return (
+                    bounds.left >= 0 &&
+                    bounds.right <= innerWidth &&
+                    element.scrollWidth <= element.clientWidth
+                )
+            }),
+        )
+        .toBe(true)
+    await page.keyboard.press('End')
+    await expect(menu.getByRole('menuitemradio').last()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await expect(picker).toBeFocused()
+})
+
 test('selects morning/normal itineraries, preserves manual choice, and retains operator ETA identities', async ({
     page,
 }) => {
     await prepare(page)
     await open720(page)
-    const picker = page.getByRole('combobox', { name: 'Route variant', exact: true })
+    const picker = page.getByRole('button', { name: 'Route variant', exact: true })
     await expect(page.locator('.variant-name')).toHaveText('Morning · Wing Wo Street')
     await expect(page.locator('.route-heading h1')).toHaveText('To Wing Wo Street')
     await expect(page.locator('.stop-main')).toHaveCount(4)
@@ -129,13 +156,24 @@ test('selects morning/normal itineraries, preserves manual choice, and retains o
     expect(saved.stopId).toBe('CTB:000002')
     expect(saved.seq).toBe(2)
     expect(saved.route.stops).toHaveLength(6)
-    await picker.selectOption('TD:1775:1')
+    await picker.click()
+    await expect(page.getByRole('menuitemradio', { name: /Automatic/ })).toBeChecked()
+    await page.getByRole('menuitemradio', { name: /Morning/ }).click()
+    await expect(page.getByRole('menu')).toHaveCount(0)
     await page.clock.fastForward(2 * 60 * 60 * 1000)
     await expect(page.locator('.variant-name')).toHaveText('Morning · Wing Wo Street')
-    await picker.selectOption('auto')
+    await picker.click()
+    await expect(page.getByRole('menuitemradio', { name: /Morning/ })).toBeChecked()
+    await page.getByRole('menuitemradio', { name: /Automatic/ }).click()
+    await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('.variant-name')).toHaveText('Normal · Macao Ferry')
     await expect(page.locator('.stop-main').filter({ hasText: 'Normal stop' })).toHaveCount(1)
-    await picker.selectOption('operator')
+    await picker.click()
+    await expect(page.getByRole('menuitemradio', { name: /Automatic/ })).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('menuitemradio', { name: 'Operator stop list' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(picker).toBeFocused()
     await expect(page.locator('.stop-main')).toHaveCount(6)
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({
@@ -160,10 +198,9 @@ test('a saved stop restricts the automatic choice to variants serving it and res
     await page.locator('.bookmark-route').click()
     await context.setOffline(true)
     await expect(page.locator('.variant-name')).toHaveText('Normal · Macao Ferry')
-    await expect(page.getByRole('combobox', { name: 'Route variant', exact: true })).toBeEnabled()
-    await page
-        .getByRole('combobox', { name: 'Route variant', exact: true })
-        .selectOption('TD:1775:1')
+    await expect(page.getByRole('button', { name: 'Route variant', exact: true })).toBeEnabled()
+    await page.getByRole('button', { name: 'Route variant', exact: true }).click()
+    await page.getByRole('menuitemradio', { name: /Morning/ }).click()
     await expect(page.locator('.stop-main').filter({ hasText: 'Morning stop' })).toHaveCount(1)
     await expect(page.locator('.stop-main').filter({ hasText: 'Normal stop' })).toHaveCount(0)
     expect(
@@ -186,7 +223,7 @@ test('automatic selection advances with the clock and exposes Traditional Chines
     await page.getByRole('tab', { name: '路線', exact: true }).click()
     await page.getByRole('textbox').fill('720')
     await page.locator('.route-row').click()
-    await expect(page.getByRole('combobox', { name: '路線班次', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '路線班次', exact: true })).toBeVisible()
     await expect(page.locator('.variant-name')).toHaveText('正常 · 港澳碼頭')
     await expect(page.locator('.variant-picker')).toContainText('香港時間')
 })
@@ -208,7 +245,7 @@ for (const patterns of ['none', 'single', 'duplicate'] as const) {
         ).toHaveCount(0)
         await page.getByRole('button', { name: 'Language', exact: true }).click()
         await expect(page.locator('.route-heading h1')).toHaveText('往 中環')
-        await expect(page.getByRole('combobox', { name: '路線班次', exact: true })).toHaveCount(0)
+        await expect(page.getByRole('button', { name: '路線班次', exact: true })).toHaveCount(0)
         await expect(page.locator('.stop-main')).toHaveCount(6)
     })
 }

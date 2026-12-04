@@ -84,3 +84,10 @@ no longer exists shows unavailable and asks the user to save it again. App updat
 - Local production smoke tests exercise offline reload and explicit update activation. Hosting headers, Cloudflare publication and live API availability require separate checks.
 
 Version 1.5.2 fades scrolling content behind the glass and keeps the area below the tab bar clear. Chromium and mobile WebKit pixel tests verify that changing the underlying content leaves the entire bottom strip unchanged in both appearances. Mid-route checks cover hidden tap targets at phone and desktop widths. The Saved regression adds six bookmarks, checks the bottom strip midway and at the end, and verifies the return position. All 156 unit tests and 121 browser cases passed, with the Chromium-only Lighthouse check skipped on WebKit.
+
+The four README screenshots were refreshed on 4 December 2026 using desktop Safari 27.2 for the app and device
+frame. The capture replayed transit and ETA fixtures from 17 October and Citybus variant fixtures from 23 October
+in the page and worker. The previews use a simulated 393×852 CSS pixel phone viewport and publish 1533×2904 PNGs.
+All four images were reviewed on white, dark and checkerboard backgrounds after catalogue loading, fonts, finite
+animations and a three-second settling delay. Safari reported active navigation backdrop blur in both appearances.
+All four geometry and transparency tests passed.

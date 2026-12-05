@@ -10,9 +10,10 @@ export function useRouteVariants(
     stops: Record<string, Stop>,
     catalog: VariantCatalog | null,
     selectedStop: string | null,
+    manual: string | null,
+    setManual: (value: string | null) => void,
     jointNumbers?: readonly string[],
 ) {
-    const [manual, setManual] = useState<string | null>(null)
     const [anchor] = useState(() => selectedStop)
     const [now, setNow] = useState(Date.now)
     useEffect(() => {

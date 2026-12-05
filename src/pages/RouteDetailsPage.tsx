@@ -14,14 +14,17 @@ import { routeCompany } from '../i18n'
 import type { Route } from '../types/transit'
 
 export function RouteDetailsPage() {
-    const { currentRoute: selectedRoute } = useApp()
+    const { currentRoute: selectedRoute, routeDepth } = useApp()
     if (!selectedRoute) return null
-    return <RouteDetails key={selectedRoute.id} route={selectedRoute} />
+    return <RouteDetails key={routeDepth + ':' + selectedRoute.id} route={selectedRoute} />
 }
 
 function RouteDetails({ route }: { route: Route }) {
     const {
         closeRoute,
+        previousRoute,
+        manualVariant,
+        setManualVariant,
         byRoute,
         openRoute,
         t,
@@ -40,6 +43,7 @@ function RouteDetails({ route }: { route: Route }) {
         error,
         retry,
     } = useRouteDetails(route, downloadedStops)
+    const backLabel = previousRoute ? t.backTo + ' ' + previousRoute : t[tab]
     const reverse = oppositeRoute(route, byRoute.values())
     const otherDetails = useRouteDetails(reverse ?? route, downloadedStops)
     const family = useMemo(
@@ -56,6 +60,8 @@ function RouteDetails({ route }: { route: Route }) {
         knownStops,
         variantCatalog,
         selectedStop,
+        manualVariant,
+        setManualVariant,
         jointCatalog?.numbers,
     )
     const itinerary = useJointItinerary(currentRoute, stops, downloadedStops)
@@ -84,7 +90,7 @@ function RouteDetails({ route }: { route: Route }) {
         <>
             <GlassButton
                 className="back-button"
-                aria-label={t[tab]}
+                aria-label={backLabel}
                 icon={<ArrowLeft size={18} />}
                 onClick={closeRoute}
             />
@@ -110,7 +116,7 @@ function RouteDetails({ route }: { route: Route }) {
                 )}
             </section>
             <RouteStickyHeader title={`${currentRoute.number} · ${destination[lang]}`}>
-                <button className="icon-button" aria-label={t[tab]} onClick={closeRoute}>
+                <button className="icon-button" aria-label={backLabel} onClick={closeRoute}>
                     <ArrowLeft size={18} />
                 </button>
             </RouteStickyHeader>

@@ -2,6 +2,7 @@ import type { Route } from '../types/transit'
 
 export const strings = {
     en: {
+        backTo: 'Back to',
         routeVariant: 'Route variant',
         variantAutomatic: 'Automatic · next 60 minutes',
         variantOperatorList: 'Operator stop list',
@@ -173,6 +174,7 @@ export const strings = {
         nlbEstimate: 'NLB estimates may be based on schedules and historical journey times.',
     },
     tc: {
+        backTo: '返回',
         routeVariant: '路線班次',
         variantAutomatic: '自動 · 未來60分鐘',
         variantOperatorList: '營辦商站序',

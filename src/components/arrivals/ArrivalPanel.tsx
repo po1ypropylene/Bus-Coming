@@ -20,9 +20,10 @@ interface PanelProps {
 }
 
 export function StopArrivals(props: PanelProps) {
-    const { snapshots, byRoute } = useApp()
+    const { snapshots, byRoute, tables, setTable } = useApp()
     const { route, stop, seq, t } = props
-    const [expanded, setExpanded] = useState(false)
+    const table = route.id + ':' + stop.id + ':' + seq
+    const expanded = tables[table] !== undefined
     const snapshot = snapshots.find((item) => item.provider === stop.provider)
     const visits = useMemo(
         () => otherVisits(snapshot?.stopRoutes[stop.id] ?? [], byRoute, route.id, seq),
@@ -37,13 +38,15 @@ export function StopArrivals(props: PanelProps) {
                     type="button"
                     className="other-routes-toggle"
                     aria-expanded={expanded}
-                    onClick={() => setExpanded(!expanded)}
+                    onClick={() => setTable(table, expanded ? undefined : false)}
                 >
                     {t.otherRoutes} <Chevron size={16} />
                 </GlassButton>
             )}
             {expanded && !snapshot && <p className="muted-text">{t.otherRoutesPending}</p>}
-            {expanded && visits.length > 0 && <NextDepartures visits={visits} stop={stop} />}
+            {expanded && visits.length > 0 && (
+                <NextDepartures table={table} visits={visits} stop={stop} />
+            )}
         </>
     )
 }

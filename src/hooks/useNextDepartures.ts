@@ -8,9 +8,13 @@ export interface Visit {
     seq: number
 }
 
-interface Estimate {
+export interface Estimate {
     result?: ArrivalResult
     failed: boolean
+}
+
+export function visitKey(visit: Visit) {
+    return visit.route.id + ':' + visit.seq
 }
 
 export function useNextDepartures(
@@ -18,14 +22,15 @@ export function useNextDepartures(
     stop: Stop,
     lang: Lang,
     stops: Record<string, Stop>,
+    initial?: Map<string, Estimate>,
 ) {
     const tableRef = useRef<HTMLTableElement>(null)
     const online = useOnline()
     const [now, setNow] = useState(Date.now)
-    const [estimates, setEstimates] = useState(() => new Map<Visit, Estimate>())
+    const [estimates, setEstimates] = useState(() => initial ?? new Map<string, Estimate>())
 
     useEffect(() => {
-        const latest = new Map<Visit, Estimate>()
+        const latest = new Map(initial)
         let active = true
         let visible = false
         let running = false
@@ -51,8 +56,8 @@ export function useNextDepartures(
                     }
                     if (!active) return
                     setNow(Date.now())
-                    latest.set(visit, {
-                        result: result ?? latest.get(visit)?.result,
+                    latest.set(visitKey(visit), {
+                        result: result ?? latest.get(visitKey(visit))?.result,
                         failed: !result,
                     })
                     setEstimates(new Map(latest))
@@ -83,7 +88,7 @@ export function useNextDepartures(
             window.removeEventListener('focus', refresh)
             window.removeEventListener('online', refresh)
         }
-    }, [visits, stop, lang, stops])
+    }, [visits, stop, lang, stops, initial])
 
     return { tableRef, estimates, now, online }
 }

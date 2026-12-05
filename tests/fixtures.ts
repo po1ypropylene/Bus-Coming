@@ -76,10 +76,14 @@ export async function seed(page: Page, version = 2, fixture = { route, stop }, n
                                 ? {
                                       [stop.id]:
                                           provider === 'KMB'
-                                              ? (numbers ?? [route.number, '2']).map((number) => ({
-                                                    routeId: 'KMB:' + number + ':O:1',
-                                                    seq: 1,
-                                                }))
+                                              ? (numbers ?? [route.number, '2']).flatMap((number) =>
+                                                    route.stops
+                                                        .filter((visit) => visit.id === stop.id)
+                                                        .map((visit) => ({
+                                                            routeId: 'KMB:' + number + ':O:1',
+                                                            seq: visit.seq,
+                                                        })),
+                                                )
                                               : [{ routeId: route.id, seq: 1 }],
                                   }
                                 : {},

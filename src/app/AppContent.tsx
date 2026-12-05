@@ -33,13 +33,13 @@ export function AppContent() {
         notice,
     } = useApp()
     const edgeStart = useRef<{ x: number; y: number; id: number } | null>(null)
-    const bookmarkDetail = tab === 'saved' && !!currentRoute && !saveItem
+    const routeDetail = !!currentRoute && !saveItem
     return (
         <div
-            className={`app-shell ${tab === 'search' && !currentRoute ? 'route-search-shell' : ''} ${bookmarkDetail ? 'bookmark-detail' : ''}`}
+            className={`app-shell ${tab === 'search' && !currentRoute ? 'route-search-shell' : ''} ${routeDetail ? 'route-detail' : ''}`}
             onPointerDown={(event) => {
                 edgeStart.current =
-                    bookmarkDetail &&
+                    routeDetail &&
                     event.pointerType === 'touch' &&
                     event.isPrimary &&
                     event.clientX <= 24
@@ -52,7 +52,7 @@ export function AppContent() {
             onPointerUp={(event) => {
                 const start = edgeStart.current
                 edgeStart.current = null
-                if (!bookmarkDetail || !start || start.id !== event.pointerId) return
+                if (!routeDetail || !start || start.id !== event.pointerId) return
                 const distance = event.clientX - start.x
                 if (distance >= 64 && distance > 2 * Math.abs(event.clientY - start.y)) closeRoute()
             }}

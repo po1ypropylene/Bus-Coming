@@ -920,6 +920,10 @@ h1 {
     color: var(--muted);
 }
 
+.stop-row.expanded {
+    scroll-margin-top: calc(var(--header-height, 60px) + 60px);
+}
+
 .stop-row.expanded .stop-main > svg {
     transform: rotate(90deg);
 }
@@ -2356,6 +2360,30 @@ progress {
     border-radius: 7px;
 }
 
+.other-routes tbody tr {
+    cursor: pointer;
+}
+
+.other-routes tbody tr:hover,
+.other-routes tbody tr:focus-within {
+    background: var(--soft);
+}
+
+.other-routes tbody th {
+    padding-block: 0;
+}
+
+.other-routes tbody button {
+    min-width: 44px;
+    padding: 0;
+}
+
+.other-routes td > svg {
+    vertical-align: middle;
+    margin-inline-start: 4px;
+    color: var(--muted);
+}
+
 .other-routes small {
     display: block;
     max-width: 9ch;
@@ -2372,6 +2400,6 @@ progress {
     font-weight: 600;
 }
 
-.bookmark-detail {
+.route-detail {
     touch-action: pan-y pinch-zoom;
 }

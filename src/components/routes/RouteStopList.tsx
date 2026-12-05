@@ -17,18 +17,31 @@ export function RouteStopList({
     entries: DisplayStop[]
     stops: Record<string, Stop>
 }) {
-    const { bookmarkEtaAnchorRef, selectedStop, setSelectedStop, user, bookmark, lang, tc, t } =
-        useApp()
+    const { etaAnchorRef, selectedStop, setSelectedStop, user, bookmark, lang, tc, t } = useApp()
     const expandedRow = useRef<HTMLElement>(null)
     useLayoutEffect(() => {
-        const anchor = bookmarkEtaAnchorRef.current
+        const anchor = etaAnchorRef.current
         const panel = expandedRow.current?.querySelector('.arrival-panel')
         if (anchor && anchor.key === selectedStop && panel) {
-            window.scrollBy({
-                top: panel.getBoundingClientRect().top - anchor.top,
-                behavior: 'instant',
-            })
-            bookmarkEtaAnchorRef.current = null
+            if (anchor.top === undefined) {
+                expandedRow.current
+                    ?.querySelector<HTMLButtonElement>('.stop-main')
+                    ?.focus({ preventScroll: true })
+                // Keep the route heading visible when the selected visit already fits above the tabs.
+                window.scrollTo({ top: 0, behavior: 'instant' })
+                const tabs =
+                    document.querySelector('.tab-bar')?.getBoundingClientRect().top ??
+                    window.innerHeight
+                if ((expandedRow.current ?? panel).getBoundingClientRect().bottom > tabs) {
+                    expandedRow.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+                }
+            } else {
+                window.scrollBy({
+                    top: panel.getBoundingClientRect().top - anchor.top,
+                    behavior: 'instant',
+                })
+            }
+            etaAnchorRef.current = null
         }
     })
     return (

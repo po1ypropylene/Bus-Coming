@@ -1,10 +1,10 @@
-import { useBookmarkNavigation } from './useBookmarkNavigation'
+import { useRouteNavigation } from './useRouteNavigation'
 import { jointRoutes } from '../services/joint/matching'
 import { useAppUpdate } from './useAppUpdate'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useCatalog } from './useCatalog.ts'
 import { strings } from '../i18n'
-import { type Bookmark, type Route, type Stop, type Tab } from '../types/transit'
+import { type Bookmark, type Route, type Stop } from '../types/transit'
 import { useBackups } from './useBackups'
 import { useNearbyStops } from './useNearbyStops'
 import { useOnline } from './useOnline'
@@ -28,17 +28,8 @@ export function useAppController() {
     } = useCatalog()
     const { user, saveError, updateUser } = useUserData()
     useTheme(user.appearance)
-    const [tab, setTab] = useState<Tab>('saved')
-    const [selectedRoute, setSelectedRoute] = useState<Route | null>(null)
-    const [selectedStop, setSelectedStop] = useState<string | null>(null)
-    const bookmarkNavigation = useBookmarkNavigation(
-        tab,
-        selectedRoute,
-        setTab,
-        setSelectedRoute,
-        setSelectedStop,
-    )
-    const bookmarkEtaAnchorRef = useRef<{ key: string; top: number } | null>(null)
+    const navigation = useRouteNavigation()
+    const { tab, selectedRoute } = navigation
     const [saveItem, setSaveItem] = useState<Bookmark | null>(null)
     const [activeGroup, setActiveGroup] = useState('')
     const [notice, setNotice] = useState('')
@@ -85,25 +76,6 @@ export function useAppController() {
         return () => clearTimeout(timer)
     }, [notice])
 
-    function navigate(next: Tab) {
-        bookmarkEtaAnchorRef.current = null
-        if (bookmarkNavigation.leave(next)) return
-        setTab(next)
-        setSelectedRoute(null)
-        setSelectedStop(null)
-        window.scrollTo({ top: 0 })
-    }
-
-    function openRoute(route: Route, stop?: { id: string; seq: number; etaTop?: number }) {
-        setSelectedRoute(route)
-        const key = stop ? `${stop.id}:${stop.seq}` : null
-        bookmarkNavigation.enter(route, key)
-        setSelectedStop(key)
-        bookmarkEtaAnchorRef.current =
-            key && stop?.etaTop !== undefined ? { key, top: stop.etaTop } : null
-        if (!bookmarkEtaAnchorRef.current) window.scrollTo({ top: 0 })
-    }
-
     function bookmark(route: Route, stop: Stop, seq: number) {
         const id = `${route.id}:${stop.id}:${seq}`
         setSaveItem(
@@ -133,14 +105,7 @@ export function useAppController() {
         refresh,
         user,
         saveError,
-        tab,
-        selectedRoute,
-        closeRoute: () => {
-            bookmarkEtaAnchorRef.current = null
-            if (!bookmarkNavigation.leave(tab)) setSelectedRoute(null)
-        },
-        selectedStop,
-        setSelectedStop,
+        ...navigation,
         saveItem,
         setSaveItem,
         activeGroup: groups.includes(activeGroup) ? activeGroup : '',
@@ -156,9 +121,6 @@ export function useAppController() {
         byRoute,
         groups,
         updateUser,
-        navigate,
-        openRoute,
-        bookmarkEtaAnchorRef,
         bookmark,
         currentRoute,
         ...search,

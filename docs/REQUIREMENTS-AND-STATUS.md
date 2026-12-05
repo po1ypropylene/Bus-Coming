@@ -1,6 +1,6 @@
 # Requirements and implementation status
 
-Last updated: 4 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
+Last updated: 5 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
 deployment, and [API research](API-RESEARCH.md) for operator contracts and dated observations.
 
 ## Implemented behavior
@@ -29,6 +29,8 @@ Citybus offers a Liquid Glass timetable variant menu only for multiple distinct,
 ## Arrival correctness and presentation
 
 On route stops and Saved cards, **Other routes at this stop** opens a table below the regular three-arrival card. Each row shows the next timed departure for another visit at the same operator stop ID. Visits without a prediction disappear. Tap the Route or Destination header to sort. Route numbers sort numerically by default. Destination uses the departure’s published destination when available, falls back to the route destination and breaks ties by route number. Repeated visits retain their sequence for ETA filtering.
+
+Tap anywhere in a row to open the full operator stop list with the exact stop visit expanded and its standard ETA card in view. Keyboard users can activate the route badge. The back arrow, browser Back and a right swipe from the left edge return one route at a time, restoring the table, sort order and tapped row. The app keeps the previous estimates in memory while refreshing. Selecting a tab exits the route stack.
 
 The table needs the operator’s complete local catalogue. While visible, it checks up to four visits concurrently and refreshes 30 seconds after each batch, including when the table is empty. Failed updates retain the last estimate with a warning.
 
@@ -81,6 +83,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.8.0 passed the build, formatting, lint, 157 unit tests and toolchain checks. The browser suite passed 129 cases across Chromium and simulated mobile WebKit, with the Chromium-only Lighthouse case skipped on WebKit. Ten navigation cases passed again after the final scroll adjustment. Production offline and update checks passed in both engines. Tests used fixtures and simulated edge gestures. Physical iPhone gestures and live operator data remain unverified for this change.
 
 Version 1.7.0 passed the build, formatting, lint, 157 unit tests, toolchain checks and production offline and update checks. Across the full run and a rerun after correcting the save-button test selector, 127 browser cases passed in Chromium and simulated mobile WebKit. The Chromium-only Lighthouse case skipped WebKit. Coverage includes the 320px table, sorting, empty results becoming available, menu keyboard navigation and saved-stop alignment. Physical iPhone and live operator checks remain outstanding.
 

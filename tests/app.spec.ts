@@ -23,6 +23,11 @@ test('custom keypad, exact arrival filtering, grouped bookmarks, persistence and
     await page.getByRole('button', { name: '此站其他路線' }).click()
     await page.getByRole('button', { name: '目的地', exact: true }).click()
     await expect(page.locator('.other-routes tbody tr')).toHaveCount(1)
+    await page.locator('.other-routes tbody button').press('Enter')
+    await expect(page.locator('.route-heading .route-badge')).toHaveText('2')
+    await expect(page.locator('.stop-row.expanded .arrival-time')).toHaveCount(1)
+    await page.goBack()
+    await expect(page.locator('.bookmark-card .other-routes tbody button')).toBeFocused()
     await page.reload()
     await expect(page.getByRole('tab', { name: '收藏', exact: true })).toBeVisible()
     await expect(page.locator('.bookmark-card')).toHaveCount(1)
@@ -883,7 +888,7 @@ test('opening and returning from a saved visit preserves the viewport position',
 
     await bookmark.locator('.bookmark-route').click()
     await expect(visit).toBeVisible()
-    const edge = page.locator('.app-shell.bookmark-detail')
+    const edge = page.locator('.app-shell.route-detail')
     if (test.info().project.use.hasTouch)
         expect(await edge.evaluate((el) => el.contains(document.elementFromPoint(4, 320)))).toBe(
             true,
@@ -955,4 +960,63 @@ test('an empty next departure table stays available for refresh', async ({ page 
     await expect(page.locator('.other-routes tbody tr')).toHaveCount(0)
     await page.clock.fastForward(31000)
     await expect(page.locator('.other-routes tbody tr')).toHaveCount(1)
+})
+
+test('other route rows open the exact visit and restore nested tables on back and edge swipe', async ({
+    page,
+}) => {
+    const stops = Array.from({ length: 26 }, (_, index) => ({ id: stop.id, seq: index + 1 }))
+    await seed(page, 2, { route: { ...route, stops }, stop })
+    await page.route('**/eta/ABC/*/1', (request) => {
+        const number = request.request().url().split('/').at(-2)
+        const seq = number === '2' ? 18 : 1
+        return request.fulfill({
+            json: {
+                data: [3, 8, 15].map((minutes) => ({
+                    dir: 'O',
+                    seq,
+                    service_type: 1,
+                    eta: new Date(Date.now() + minutes * 60000).toISOString(),
+                })),
+            },
+        })
+    })
+    await navigateTab(page, 'Routes')
+    await page.getByRole('textbox', { name: 'Route number' }).fill('1A')
+    await page.locator('.route-row').click()
+    await page.locator('.stop-main').first().click()
+    const toggle = page.getByRole('button', { name: 'Other routes at this stop' })
+    await toggle.click()
+    const table = page.getByRole('table')
+    await table.getByRole('button', { name: 'Destination' }).click()
+    const row = table.locator('tbody tr')
+    await expect(row).toHaveCount(1)
+    await row.scrollIntoViewIfNeeded()
+    const top = (await row.boundingBox())!.y
+    await row.locator('td').first().click()
+    await expect(page.locator('.route-heading .route-badge')).toHaveText('2')
+    const visit = page.locator('.stop-row').nth(17)
+    await expect(visit.locator('.arrival-panel')).toBeInViewport({ ratio: 0.95 })
+    await expect(visit.locator('.arrival-time')).toHaveCount(3)
+    await toggle.click()
+    await row.locator('td').last().click()
+    await expect(page.locator('.route-heading .route-badge')).toHaveText('1A')
+    await page.getByRole('button', { name: 'Back to 2', exact: true }).click()
+    await expect(visit.locator('tbody button')).toBeFocused()
+    const edge = page.locator('.app-shell.route-detail')
+    const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true, clientY: 320 }
+    await edge.dispatchEvent('pointerdown', { ...touch, clientX: 3 })
+    await edge.dispatchEvent('pointerup', { ...touch, clientX: 110 })
+    await expect(table.getByRole('button', { name: 'Destination' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+    )
+    await expect(row.getByRole('button')).toBeFocused()
+    await expect
+        .poll(async () => Math.abs((await row.boundingBox())!.y - top))
+        .toBeLessThanOrEqual(2)
+    await page.goForward()
+    await expect(visit.locator('.arrival-panel')).toBeVisible()
+    await navigateTab(page, 'Routes')
+    await expect(page.locator('.route-row')).toHaveCount(1)
 })

@@ -54,6 +54,28 @@ There is no documented all-stops bulk endpoint in this API. Fetch both direction
 
 For a unique stop visit, match stop identity and direction. The September 2026 N8P audit found Citybus ETA sequences offset from the route-stop catalogue. For repeated or unknown visits require the exact sequence. Keep supplied departure destinations and remarks. The public feed lacks a reliable scheduled/live flag. Do not extrapolate predictions from adjacent stops. Recheck a route with `node scripts/audit-citybus-route.mjs N8P`.
 
+### Can a departure be identified as express?
+
+On 5 December 2026 at 22:02:55 HKT the [Huanggang Port B13 feed](https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/003939/B13)
+returned the same three outbound times shown in the Citybus app. The app marked 22:10 and 22:20 as express
+and listed skipped stops. The 22:30 departure had no such note. All three public rows had the same destination,
+bound O, stop sequence 1, empty remarks in all languages and no trip or variant ID. Only the time and arrival
+rank differed. Inbound rows at the same stop had sequences 32 and 42. Sequence can vary along different
+itineraries but cannot distinguish these departures at their shared origin.
+
+The [TD timetable](https://static.data.gov.hk/td/pt-headway-en/gtfs.zip) checked that evening had only one
+outbound stop pattern (39 stops) for B13, route ID 1000730. Other routes including 38 and 788 had multiple
+patterns even between identical endpoints. A scheduled pattern, the selected itinerary and arrival rank
+cannot establish which stops a particular live bus serves. Citybus's public journey planner uses internal
+web requests with session and CAPTCHA handling. No supported per-departure variant interface was verified.
+
+For any route, preserve operator destination and remark text on the individual prediction as today. Leave
+unmarked departures unclassified. If Citybus supplies a bilingual note, the existing arrival panel can show
+it directly. For a separate feed, require a shared stable trip identifier or an explicit variant on the ETA
+with an authoritative pattern mapping. Apply enrichment after visit filtering, retain the original ETA on
+missing or ambiguous matches, and test mixed departures on multiple routes in both languages. Avoid inferring
+express service from times, shorter stop lists or missing predictions at intermediate stops.
+
 ## New Lantao Bus
 
 Base: `https://rt.data.gov.hk/v2/transport/nlb`

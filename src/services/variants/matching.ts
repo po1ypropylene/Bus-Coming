@@ -96,8 +96,7 @@ export function routeVariantOptions(
     catalog: VariantCatalog | null,
     jointNumbers: readonly string[] = [],
 ) {
-    // TD joint patterns are not a replacement for the merged operator itinerary.
-    // Keep partner-only stops and combined arrivals even before pairing completes.
+    // Use the operator itinerary for joint routes even while pairing is pending.
     if (
         route.provider !== 'CTB' ||
         route.jointPartners?.length ||

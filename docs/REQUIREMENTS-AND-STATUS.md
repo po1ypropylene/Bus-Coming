@@ -18,13 +18,13 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 | Settings                 | Language/appearance, provider and TD download status/timestamps, manual refresh, backup export/import, installation and app-update controls              |
 | Catalogue downloads      | Automatic worker import, independent atomic provider commits, retry/backoff, resumable checkpoints and usable previous snapshots during refresh          |
 | Citybus availability     | Early searchable index and on-demand cached route details before full import completes; optional validated shared snapshot with official-import fallback |
-| Joint routes             | Automatic TD membership, conservative journey/stop matching, combined itineraries/arrivals, partial-data notices and preserved old bookmarks             |
+| Joint routes             | Automatic TD membership, conservative journey/stop matching, KMB stop order and combined arrivals, partial-data notices and preserved old bookmarks      |
 | Weekly refresh           | Seven-day age checks at launch, resume, reconnection and hourly while active; no promise of execution while iOS suspends the app                         |
 | Accessibility            | Keyboard focus, translated labels, reduced motion, at least 44px touch controls, 13px captions and measured theme contrast                               |
 
 Opening a bookmark expands the saved visit and aligns its ETA with the card. Tapping the selected Saved tab, using the route back button or swiping right from the left edge returns to the prior list position and selected group.
 
-Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. Joint journeys keep their combined itinerary.
+Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. Paired joint journeys follow KMB’s stop list.
 
 ## Arrival correctness and presentation
 

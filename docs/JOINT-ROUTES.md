@@ -63,11 +63,11 @@ includes it. The original route IDs remain indexed so old Citybus and KMB bookma
 migration or rewriting. New bookmarks strip derived partners. Stored backup fields never authorize membership: the
 current TD catalogue does.
 
-The detail itinerary includes partner-only/unmatched stops between neighboring common stops (or appended when no
-ordering anchor exists), retaining their operator identity internally. Visible numbering is itinerary order, while ETA
-requests and bookmarks retain API sequences. On-demand Citybus details work before its full snapshot completes. Stops
-not safely paired show their available operator arrivals with an explicit partial-data notice. Nearby results retain
-physical provider stop entries; opening either can show combined ETAs.
+Paired journeys use KMB's standard stop list and order. Citybus can list extra stops that the regular
+journey skips. For example, 102 toward Shau Kei Wan has 34 displayed stops. Oi Yin Street is stop 33
+and uses Citybus sequence 35. Opening through Citybus retains matched Citybus visit IDs for saved and
+nearby selections. Nearby omits Citybus route links outside that itinerary. An unmatched KMB visit uses KMB arrivals with a partial-data notice. This choice
+depends on the completeness of KMB's list. Citybus details can load on demand.
 
 ## Arrivals and failures
 

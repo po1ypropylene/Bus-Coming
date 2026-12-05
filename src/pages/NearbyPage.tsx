@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { jointItinerary } from '../services/joint/matching'
 import { ChevronRight, LocateFixed, MapPin } from 'lucide-react'
 import { useApp } from '../app/AppContext'
 import { DownloadCard } from '../components/catalog/DownloadCard'
@@ -12,7 +14,8 @@ export function NearbyPage() {
         locating,
         locate,
         locationError,
-        nearby,
+        nearby: candidates,
+        stops,
         snapshots,
         nearStop,
         setNearStop,
@@ -21,6 +24,29 @@ export function NearbyPage() {
         routes,
         lang,
     } = useApp()
+    const nearby = useMemo(() => {
+        const visits = new Map<string, Set<number>>()
+        return candidates.flatMap((candidate) => {
+            const { stop } = candidate
+            const original =
+                snapshots.find((s) => s.provider === stop.provider)?.stopRoutes[stop.id] ?? []
+            const links = original.filter(({ routeId, seq }) => {
+                const route = byRoute.get(routeId)
+                if (route?.provider !== 'CTB' || !route.jointPartners?.length) return true
+                let allowed = visits.get(routeId)
+                if (!allowed) {
+                    allowed = new Set(
+                        jointItinerary(route, stops)
+                            .filter((entry) => entry.route.id === routeId)
+                            .map((entry) => entry.seq),
+                    )
+                    visits.set(routeId, allowed)
+                }
+                return allowed.has(seq)
+            })
+            return original.length && !links.length ? [] : [{ ...candidate, links }]
+        })
+    }, [candidates, snapshots, byRoute, stops])
     return (
         <>
             <div className="location-card">
@@ -55,11 +81,7 @@ export function NearbyPage() {
                     </div>
                     {nearby.length ? (
                         <div className="list-card">
-                            {nearby.map(({ stop, meters }) => {
-                                const links =
-                                    snapshots.find((s) => s.provider === stop.provider)?.stopRoutes[
-                                        stop.id
-                                    ] ?? []
+                            {nearby.map(({ stop, meters, links }) => {
                                 return (
                                     <article key={stop.id}>
                                         <button

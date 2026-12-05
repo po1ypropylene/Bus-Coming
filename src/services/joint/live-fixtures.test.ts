@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import data102 from './fixtures/102.json'
 import data106 from './fixtures/106.json'
 import type { Route, Stop } from '../../types/transit'
-import { jointRoutes, matchJointStops } from './matching'
+import { jointItinerary, jointRoutes, matchJointStops } from './matching'
 
 for (const [number, data] of [
     ['102', data102],
@@ -25,3 +25,25 @@ for (const [number, data] of [
         }
     })
 }
+
+it('shows the 34 Shau Kei Wan stops from either operator and keeps original ETA sequences', () => {
+    const stops = data102.stops as Record<string, Stop>
+    const { byRoute } = jointRoutes(
+        data102.routes as Route[],
+        { updatedAt: 1, numbers: ['102'] },
+        stops,
+    )
+    for (const provider of ['KMB', 'CTB']) {
+        const route = byRoute.get(provider + ':102:I:1')!
+        const entries = jointItinerary(route, stops)
+        expect(entries).toHaveLength(34)
+        expect(entries[32]).toMatchObject(
+            provider === 'KMB'
+                ? { id: 'KMB:884300BD53E9D626', seq: 33 }
+                : { id: 'CTB:002694', seq: 35 },
+        )
+        expect(
+            entries.some(({ id }) => /Typhoon Shelter|Wing Hing Street/i.test(stops[id].name.en)),
+        ).toBe(false)
+    }
+})

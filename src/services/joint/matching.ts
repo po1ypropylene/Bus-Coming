@@ -112,6 +112,20 @@ export function matchJointStops(route: Route, partner: Route, stops: Record<stri
     )
 }
 
+// KMB defines the itinerary. When opened through Citybus, retain matched
+// Citybus keys so a saved or nearby stop still opens at its original visit.
+export function jointItinerary(route: Route, stops: Record<string, Stop>) {
+    const kmb = route.jointPartners?.find((partner) => partner.provider === 'KMB')
+    if (!kmb?.stops.length) return route.stops.map((link) => ({ ...link, route }))
+
+    const matches = new Map(matchJointStops(kmb, route, stops).map(({ a, b }) => [a.seq, b]))
+    const fallback = { ...kmb, jointPartners: [{ ...route, jointPartners: undefined }] }
+    return kmb.stops.map((link) => {
+        const matched = matches.get(link.seq)
+        return matched ? { ...matched, route } : { ...link, route: fallback }
+    })
+}
+
 export function matchJointStop(
     route: Route,
     partner: Route,

@@ -62,11 +62,16 @@ const snapshots: Snapshot[] = (['KMB', 'CTB', 'NLB'] as const).map((provider) =>
         routes:
             provider === 'NLB' ? [] : [route, { ...route, id: `${provider}:2X:O:1`, number: '2X' }],
         stops: provider === 'NLB' ? {} : { ...stops, [extra.id]: extra },
-        stopRoutes: {},
+        stopRoutes:
+            provider === 'CTB'
+                ? Object.fromEntries(
+                      partner.stops.map(({ id, seq }) => [id, [{ routeId: partner.id, seq }]]),
+                  )
+                : {},
     }
 })
 
-test('official joint data merges listings, combines ETAs, includes extra stops and preserves old bookmarks', async ({
+test('official joint data merges listings, combines ETAs, excludes Citybus-only stops and preserves old bookmarks', async ({
     page,
     context,
 }) => {
@@ -152,7 +157,8 @@ test('official joint data merges listings, combines ETAs, includes extra stops a
     await page.getByRole('tab', { name: 'Citybus', exact: true }).click()
     await expect(page.locator('.route-row')).toHaveCount(1)
     await page.locator('.route-row').click()
-    await expect(page.locator('.stop-main')).toHaveCount(4)
+    await expect(page.locator('.stop-main')).toHaveCount(3)
+    await expect(page.getByText(extra.name.en)).toHaveCount(0)
     await page.locator('.stop-main').filter({ hasText: 'Stop 2' }).click()
     await expect(page.locator('.arrival-time')).toHaveCount(2)
     await expect(page.locator('.arrival-time').first()).toContainText('Citybus')
@@ -177,6 +183,23 @@ test('official joint data merges listings, combines ETAs, includes extra stops a
     await navigateTab(page, 'Routes')
     for (const key of ['2', 'X']) await page.getByRole('button', { name: key, exact: true }).click()
     await expect(page.locator('.route-row')).toHaveCount(2)
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'geolocation', {
+            value: {
+                getCurrentPosition: (success: (position: unknown) => void) =>
+                    success({ coords: { latitude: 22.3045, longitude: 114.17, accuracy: 12 } }),
+            },
+        })
+    })
+    await navigateTab(page, 'Nearby')
+    await page.getByRole('button', { name: 'Use my location', exact: true }).click()
+    const nearby = page.locator('.near-stop')
+    await expect(nearby.filter({ hasText: 'Citybus-only stop' })).toHaveCount(0)
+    await nearby.filter({ hasText: 'Stop 2' }).filter({ hasText: 'Citybus' }).click()
+    await page.locator('.near-routes .route-row').click()
+    await expect(page.locator('.stop-main')).toHaveCount(3)
+    await expect(page.locator('.arrival-time')).toHaveCount(2)
+    await page.locator('.back-button').click()
     await navigateTab(page, 'Settings')
     await expect(page.getByText('Joint routes · Transport Department')).toBeVisible()
     await page.getByRole('combobox', { name: 'Language' }).selectOption('tc')

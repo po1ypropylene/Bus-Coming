@@ -31,7 +31,12 @@ export async function simulatePhoneInsets(page: Page) {
     })
 }
 
-export async function seed(page: Page, version = 2, fixture = { route, stop }, numbers?: string[]) {
+export async function seed(
+    page: Page,
+    version = 2,
+    fixture = { route, stop },
+    numbers?: (string | { number: string; service: string })[],
+) {
     await page
         .context()
         .route('https://static.data.gov.hk/td/pt-headway-*/**', (request) => request.abort())
@@ -44,6 +49,11 @@ export async function seed(page: Page, version = 2, fixture = { route, stop }, n
     )
     await page.addInitScript(
         ({ stop, route, version, numbers }) => {
+            const services = (numbers ?? [route.number, '2']).map((entry) => {
+                const { number, service } =
+                    typeof entry === 'string' ? { number: entry, service: '1' } : entry
+                return { ...route, number, service, id: 'KMB:' + number + ':O:' + service }
+            })
             const req = indexedDB.open('bus-coming-v1', version)
             req.onupgradeneeded = () => {
                 req.result.createObjectStore('snapshots', { keyPath: 'provider' })
@@ -63,11 +73,7 @@ export async function seed(page: Page, version = 2, fixture = { route, stop }, n
                         routes:
                             provider === route.provider
                                 ? provider === 'KMB'
-                                    ? (numbers ?? [route.number, '2']).map((number) => ({
-                                          ...route,
-                                          number,
-                                          id: `KMB:${number}:O:1`,
-                                      }))
+                                    ? services
                                     : [route]
                                 : [],
                         stops: provider === route.provider ? { [stop.id]: stop } : {},
@@ -76,11 +82,11 @@ export async function seed(page: Page, version = 2, fixture = { route, stop }, n
                                 ? {
                                       [stop.id]:
                                           provider === 'KMB'
-                                              ? (numbers ?? [route.number, '2']).flatMap((number) =>
+                                              ? services.flatMap((service) =>
                                                     route.stops
                                                         .filter((visit) => visit.id === stop.id)
                                                         .map((visit) => ({
-                                                            routeId: 'KMB:' + number + ':O:1',
+                                                            routeId: service.id,
                                                             seq: visit.seq,
                                                         })),
                                                 )

@@ -30,6 +30,8 @@ Citybus offers a Liquid Glass timetable variant menu only for multiple distinct,
 
 On route stops and Saved cards, **Other routes at this stop** opens a table below the regular three-arrival card. Each row shows the next timed departure for another visit at the same operator stop ID. Visits without a prediction disappear. Tap the Route or Destination header to sort. Route numbers sort numerically by default. Destination uses the departure’s published destination when available, falls back to the route destination and breaks ties by route number. Repeated visits retain their sequence for ETA filtering.
 
+At one stop, the table combines KMB service variants when route number, direction, sequence, destination, exact prediction time and remark agree. It opens the lowest matching service number, normally service 1. Different times that round to the same minute stay separate, as do Citybus predictions on joint routes.
+
 Tap anywhere in a row to open the full operator stop list with the exact stop visit expanded and its standard ETA card in view. Keyboard users can activate the route badge. The back arrow, browser Back and a right swipe from the left edge return one route at a time, restoring the table, sort order and tapped row. The app keeps the previous estimates in memory while refreshing. Selecting a tab exits the route stack.
 
 The table needs the operator’s complete local catalogue. While visible, it checks up to four visits concurrently and refreshes 30 seconds after each batch, including when the table is empty. Failed updates retain the last estimate with a warning.
@@ -83,6 +85,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.8.1 passed the build, lint, formatting, 158 unit tests, toolchain checks and 44 app and joint-route browser cases in Chromium and simulated mobile WebKit. A live KMB stop response confirmed the repeated 171 prediction on 5 December. Fixture tests cover exact matching and opening the regular service. Physical iPhone verification remains outstanding.
 
 Version 1.8.0 passed the build, formatting, lint, 157 unit tests and toolchain checks. The browser suite passed 129 cases across Chromium and simulated mobile WebKit, with the Chromium-only Lighthouse case skipped on WebKit. Ten navigation cases passed again after the final scroll adjustment. Production offline and update checks passed in both engines. Tests used fixtures and simulated edge gestures. Physical iPhone gestures and live operator data remain unverified for this change.
 

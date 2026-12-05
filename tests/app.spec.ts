@@ -1020,3 +1020,38 @@ test('other route rows open the exact visit and restore nested tables on back an
     await navigateTab(page, 'Routes')
     await expect(page.locator('.route-row')).toHaveCount(1)
 })
+
+test('matching KMB service predictions share a row that opens the regular route', async ({
+    page,
+}) => {
+    await seed(page, 2, { route, stop }, [
+        '1A',
+        { number: '171', service: '7' },
+        { number: '171', service: '2' },
+        '171',
+    ])
+    const now = Date.now()
+    await page.route('**/eta/ABC/171/*', (request) => {
+        const service = Number(request.request().url().split('/').at(-1))
+        const minutes = service === 1 ? [4, 11, 18] : [4]
+        return request.fulfill({
+            json: {
+                data: minutes.map((value) => ({
+                    dir: 'O',
+                    seq: 1,
+                    service_type: service,
+                    dest_en: 'South Horizons',
+                    eta: new Date(now + value * 60000).toISOString(),
+                })),
+            },
+        })
+    })
+    await openStop(page)
+    await page.getByRole('button', { name: 'Other routes at this stop' }).click()
+    const table = page.getByRole('table')
+    await expect(table.locator('tbody tr')).toHaveCount(1)
+    await expect(page.getByText('Checking arrivals…', { exact: true })).toHaveCount(0)
+    await expect(table.locator('.route-badge')).toHaveText(['171'])
+    await table.getByText('South Horizons').click()
+    await expect(page.locator('.arrival-time')).toHaveCount(3)
+})

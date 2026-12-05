@@ -35,6 +35,8 @@ Use the first three bulk endpoints for initial download. Join by route number, b
 
 Missing KMB stop metadata retains an explicitly labelled placeholder and its sequence. Exclude it from GPS results. The feed groups KMB and LWB.
 
+On 5 December 2026 at 12:51 HKT, the [KMB stop feed for Prince Edward Station, Flower Market](https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/889F84EBA6D9571A) returned route 171 outbound to South Horizons at sequence 11 under service types 1, 2 and 7. All three records had ETA 12:54:02, data timestamp 12:50:51 and empty remarks. The feed supplies no vehicle identifier to distinguish these records. The compact table groups matching predictions after service filtering.
+
 ## Citybus
 
 Base: `https://rt.data.gov.hk/v2/transport/citybus`

@@ -1,4 +1,4 @@
-import { otherVisits, sortDepartures } from './otherVisits'
+import { distinctDepartures, otherVisits, sortDepartures } from './otherVisits'
 import { describe, expect, it } from 'vitest'
 import type { Bookmark, Route, Stop } from '../types/transit'
 import {
@@ -278,6 +278,35 @@ describe('Citybus direction-specific sequence mismatches', () => {
             )
         }
     })
+})
+
+it('shows the shared 171 prediction once and opens the regular service regardless of response order', () => {
+    const prediction = {
+        route: { ...route, id: 'KMB:171:O:1', number: '171' },
+        seq: 11,
+        provider: 'KMB' as const,
+        destination: '海怡半島',
+        time: Date.parse('2026-12-05T12:54:02+08:00'),
+        remark: '',
+    }
+    const variant = (service: string) => ({
+        ...prediction,
+        route: { ...prediction.route, id: 'KMB:171:O:' + service, service },
+    })
+    expect(distinctDepartures([variant('7'), prediction, variant('2')])).toEqual([prediction])
+    expect(distinctDepartures([variant('7'), variant('2')])).toEqual([variant('2')])
+
+    // Two predictions can round to the same minute or come from different joint operators.
+    for (const different of [
+        { ...variant('2'), time: prediction.time + 1000 },
+        { ...variant('2'), provider: 'CTB' as const },
+        { ...variant('2'), seq: 12 },
+        { ...variant('2'), destination: 'Another terminus' },
+        { ...variant('2'), remark: 'Special departure' },
+        { ...prediction, route: { ...prediction.route, id: 'KMB:171:I:1', bound: 'I' as const } },
+    ]) {
+        expect(distinctDepartures([prediction, different])).toEqual([prediction, different])
+    }
 })
 
 it('orders exact stop visits numerically or by localized destination with numeric ties', () => {

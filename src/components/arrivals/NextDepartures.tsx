@@ -5,7 +5,7 @@ import { useApp } from '../../app/AppContext'
 import { useNextDepartures, visitKey, type Visit } from '../../hooks/useNextDepartures'
 import type { Stop } from '../../types/transit'
 import { arrivalCountdown, upcomingArrivals } from '../../utils/arrivals'
-import { sortDepartures } from '../../utils/otherVisits'
+import { distinctDepartures, sortDepartures } from '../../utils/otherVisits'
 import { RouteBadge } from '../routes/RouteBadge'
 
 export function NextDepartures({
@@ -38,13 +38,15 @@ export function NextDepartures({
                 {
                     ...visit,
                     time: next.time,
+                    provider: next.provider ?? visit.route.provider,
+                    remark: next.remark,
                     destination: next.destination || visit.route.destination[lang],
                     fetchedAt: result.fetchedAt,
                     incomplete: estimate.failed || result.partial,
                 },
             ]
         })
-        return sortDepartures(timed, lang, byDestination)
+        return sortDepartures(distinctDepartures(timed), lang, byDestination)
     }, [visits, estimates, lang, byDestination])
     const loading = visits.some((visit) => !estimates.has(visitKey(visit)))
     // Restore the tapped row from the previous estimates while fresh requests run.

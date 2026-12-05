@@ -1,3 +1,4 @@
+import { GlassCard } from '@zakisheriff/liquid-glass'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -15,11 +16,12 @@ export function RouteStickyHeader({ children, title }: { children: ReactNode; ti
     return (
         <>
             <div ref={marker} className="route-header-marker" aria-hidden="true" />
-            <div className={`route-compact-header ${visible ? 'is-visible' : ''}`}>
-                <div className="route-compact-surface" aria-hidden="true" />
-                {children}
-                <strong>{title}</strong>
-            </div>
+            {visible && (
+                <GlassCard className="route-compact-header" radius="26px" padding="0">
+                    {children}
+                    <strong>{title}</strong>
+                </GlassCard>
+            )}
         </>
     )
 }

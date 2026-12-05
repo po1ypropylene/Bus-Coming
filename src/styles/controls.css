@@ -35,10 +35,12 @@
 .route-header-marker {
     height: 1px;
 }
-.route-compact-header {
-    display: none;
-}
-.route-compact-header.is-visible {
+.route-compact-header.lg-card {
+    --lg-panel-fill: color-mix(in srgb, var(--soft) 78%, transparent);
+    color: var(--ink);
+    font-family: inherit;
+    outline: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    outline-offset: -1px;
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr) 52px;
     align-items: center;
@@ -49,10 +51,10 @@
     /* Overlay the scrolled heading without moving the anchored stop below it. */
     height: 52px;
     margin-top: -52px;
-    padding: 0;
-    border-radius: 26px;
 }
 .route-compact-header > .icon-button {
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--surface) 19px, transparent 20px);
     width: 52px;
     height: 52px;
 }
@@ -64,15 +66,17 @@
     white-space: nowrap;
     font-size: 14px;
 }
-.route-compact-surface {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .route-compact-header.lg-card::before {
+        background: var(--soft);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
-
-.route-compact-surface {
-    background: var(--surface);
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .route-compact-header.lg-card {
+        --lg-panel-fill: var(--soft);
+    }
 }
 .tab-bar {
     padding: 0;

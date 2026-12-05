@@ -82,3 +82,31 @@ test('rejects a distorted phone canvas instead of silently resizing it', async (
         .toBuffer()
     await assert.rejects(restoreFrameTransparency(wrong), /canvas aspect ratio/)
 })
+
+test('the comparison shows through services with recorded departures at the saved stop', async () => {
+    const { readFile } = await import('node:fs/promises')
+    const fixture = async (name) =>
+        JSON.parse(await readFile(new URL(`fixtures/readme-${name}.json`, import.meta.url), 'utf8'))
+    const transit = await fixture('transit')
+    const shared = await fixture('stop')
+    const primary = transit.routes.find((route) => route.id === 'CTB:8P:O:1')
+    const index = primary.stops.findIndex((stop) => stop.id === shared.stopId)
+    assert.ok(index > 0 && index < primary.stops.length - 1)
+    const base = 'https://rt.data.gov.hk/v2/transport/citybus'
+    const code = transit.stops[shared.stopId].code
+    assert.ok(shared.routes.length >= 2)
+    for (const route of shared.routes) {
+        const visits = shared.responses[`${base}/route-stop/CTB/${route.number}/outbound`].json.data
+        const position = visits.findIndex((visit) => visit.stop === code)
+        assert.ok(position > 0 && position < visits.length - 1)
+        const predictions = shared.responses[`${base}/eta/CTB/${code}/${route.number}`].json.data
+        assert.ok(
+            predictions.some(
+                (row) =>
+                    row.dir === route.bound &&
+                    Number(row.seq) === Number(visits[position].seq) &&
+                    Date.parse(row.eta) > Date.parse(shared.capturedAt),
+            ),
+        )
+    }
+})

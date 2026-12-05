@@ -1,25 +1,25 @@
 {
-    "capturedAt": "2026-10-23T11:37:27.763Z",
+    "capturedAt": "2026-12-05T15:31:51.394Z",
     "sources": [
         {
             "url": "https://static.data.gov.hk/td/pt-headway-en/gtfs.zip",
-            "capturedAt": "2026-10-23T11:37:16.930Z",
-            "lastModified": "Wed, 14 Oct 2026 13:03:19 GMT"
+            "capturedAt": "2026-12-05T15:31:46.305Z",
+            "lastModified": "Fri, 04 Dec 2026 16:03:47 GMT"
         },
         {
             "url": "https://static.data.gov.hk/td/pt-headway-tc/routes.txt",
-            "capturedAt": "2026-10-23T11:37:17.233Z",
-            "lastModified": "Wed, 14 Oct 2026 13:03:28 GMT"
+            "capturedAt": "2026-12-05T15:31:46.518Z",
+            "lastModified": "Fri, 04 Dec 2026 16:03:55 GMT"
         },
         {
             "url": "https://static.data.gov.hk/td/pt-headway-tc/stops.txt",
-            "capturedAt": "2026-10-23T11:37:17.329Z",
-            "lastModified": "Wed, 14 Oct 2026 13:03:28 GMT"
+            "capturedAt": "2026-12-05T15:31:46.464Z",
+            "lastModified": "Fri, 04 Dec 2026 16:03:55 GMT"
         }
     ],
     "catalog": {
         "schema": 1,
-        "updatedAt": 1792755447714,
+        "updatedAt": 1796484711360,
         "variants": [
             {
                 "id": "TD:1634:419735117",
@@ -2496,7 +2496,20 @@
                     "20260701": false,
                     "20261001": false,
                     "20261019": false,
-                    "20261225": false
+                    "20261225": false,
+                    "20270101": false,
+                    "20270208": false,
+                    "20270209": false,
+                    "20270326": false,
+                    "20270329": false,
+                    "20270405": false,
+                    "20270513": false,
+                    "20270609": false,
+                    "20270701": false,
+                    "20270916": false,
+                    "20271001": false,
+                    "20271008": false,
+                    "20271227": false
                 }
             },
             "288": {
@@ -2507,7 +2520,11 @@
                 "exceptions": {
                     "20260404": false,
                     "20260926": false,
-                    "20261226": false
+                    "20261226": false,
+                    "20270206": false,
+                    "20270327": false,
+                    "20270501": false,
+                    "20271225": false
                 }
             },
             "448": {
@@ -2532,7 +2549,24 @@
                     "20261001": true,
                     "20261019": true,
                     "20261225": true,
-                    "20261226": true
+                    "20261226": true,
+                    "20270101": true,
+                    "20270206": true,
+                    "20270208": true,
+                    "20270209": true,
+                    "20270326": true,
+                    "20270327": true,
+                    "20270329": true,
+                    "20270405": true,
+                    "20270501": true,
+                    "20270513": true,
+                    "20270609": true,
+                    "20270701": true,
+                    "20270916": true,
+                    "20271001": true,
+                    "20271008": true,
+                    "20271225": true,
+                    "20271227": true
                 }
             }
         }

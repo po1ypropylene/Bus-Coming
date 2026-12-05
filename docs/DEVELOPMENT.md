@@ -33,6 +33,8 @@ When updating dependencies, verify a clean `npm ci`. The Cloudflare SDK override
 
 Use installed macOS Safari for both the app and device frame. With Safari remote automation enabled, run `/usr/bin/safaridriver -p 4444` and `npm run dev -- --host 127.0.0.1 --port 4174` in separate terminals, then `node scripts/render-readme.mjs`. Restore the previous automation setting afterward.
 
-Use the isolated page and worker replay. Refresh the dated fixtures deliberately with `node scripts/capture-readme-data.mjs` and `node scripts/capture-readme-variants.mjs`. The frame and safe areas simulate a phone on desktop Safari.
+Fresh public operator data may be collected for screenshots. Save dated responses and replay them in the isolated page and workers so the display stays consistent during capture. Refresh the base fixtures with `node scripts/capture-readme-data.mjs` and `node scripts/capture-readme-variants.mjs`. The frame and safe areas simulate a phone on desktop Safari.
+
+The light Saved example uses a separate replay clock for Fu Shing Court, an intermediate stop on 8P. Refresh its predictions with `node scripts/capture-readme-stop.mjs`. Render just this view with `node scripts/render-readme.mjs --comparison-only`. This targeted fixture includes the shared visit for selected additional routes and both operators for 118. It illustrates the comparison table and is not a complete timetable. The remaining images use the base transit fixture. The light route example selects the operator stop list so the published image does not show a calendar date that will go stale.
 
 Follow the geometry, transparency, settling delay and visual checks in [AGENTS.md](../AGENTS.md). Run `node --test scripts/readme-image.test.mjs`. Keep published PNGs under `docs/images/`, temporary captures and audit output under ignored `artifacts/`, and resumable publisher checkpoints under `.citybus-checkpoints/`.

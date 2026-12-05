@@ -82,6 +82,20 @@ test('compact route header aligns back with the left curve and centres the title
                 })
         }
     }
+    for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme, contrast: 'no-preference' })
+        await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
+        await expect(header).toHaveCSS('outline-style', 'solid')
+        await expect(header).not.toHaveCSS('box-shadow', 'none')
+        const material = () =>
+            header.evaluate((el) => getComputedStyle(el, '::before').backdropFilter)
+        await expect.poll(material).toContain('blur(')
+        await page.emulateMedia({ colorScheme, contrast: 'more' })
+        await expect.poll(material).toBe('none')
+        await expect
+            .poll(() => header.evaluate((el) => getComputedStyle(el, '::before').backgroundColor))
+            .toMatch(/^rgb\(/)
+    }
     await header.getByRole('button').click()
     await expect(page.locator('.route-heading')).toHaveCount(0)
     await expect(page.locator('.route-search-shell')).toBeVisible()

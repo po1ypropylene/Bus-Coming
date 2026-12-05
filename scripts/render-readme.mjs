@@ -9,7 +9,14 @@ import {
     restoreFrameTransparency,
 } from './readme-image.mjs'
 
-const fixture = JSON.parse(await readFile('scripts/fixtures/readme-transit.json', 'utf8'))
+const transit = JSON.parse(await readFile('scripts/fixtures/readme-transit.json', 'utf8'))
+const shared = JSON.parse(await readFile('scripts/fixtures/readme-stop.json', 'utf8'))
+const comparison = {
+    ...transit,
+    capturedAt: shared.capturedAt,
+    routes: [...transit.routes, ...shared.routes],
+    responses: { ...transit.responses, ...shared.responses },
+}
 const variants = JSON.parse(await readFile('scripts/fixtures/readme-variants.json', 'utf8'))
 const origin = process.env.README_BASE_URL ?? 'http://127.0.0.1:4174'
 const driver = process.env.SAFARI_DRIVER_URL ?? 'http://127.0.0.1:4444'
@@ -18,20 +25,22 @@ const frameTemplate = await readFile(new URL('frame.html', templateDirectory), '
 const statusCss = await readFile(new URL('status-bar.css', templateDirectory), 'utf8')
 const bezel = await readFile(new URL('bezel.png', templateDirectory))
 const status = await readFile(new URL('ios-status-icons.svg', templateDirectory))
-const snapshots = ['KMB', 'CTB', 'NLB'].map((provider) => {
-    const routes = fixture.routes.filter((route) => route.provider === provider)
-    const stops = Object.fromEntries(
-        Object.entries(fixture.stops).filter(([, stop]) => stop.provider === provider),
-    )
-    const stopRoutes = {}
-    for (const route of routes)
-        for (const stop of route.stops)
-            (stopRoutes[stop.id] ??= []).push({ routeId: route.id, seq: stop.seq })
-    return { provider, updatedAt: Date.parse(fixture.capturedAt), routes, stops, stopRoutes }
-})
-const bookmarks = ['CTB:8P:O:1', 'KMB:118:I:1'].map((id) => {
+function snapshotsFor(fixture) {
+    return ['KMB', 'CTB', 'NLB'].map((provider) => {
+        const routes = fixture.routes.filter((route) => route.provider === provider)
+        const stops = Object.fromEntries(
+            Object.entries(fixture.stops).filter(([, stop]) => stop.provider === provider),
+        )
+        const stopRoutes = {}
+        for (const route of routes)
+            for (const stop of route.stops)
+                (stopRoutes[stop.id] ??= []).push({ routeId: route.id, seq: stop.seq })
+        return { provider, updatedAt: Date.parse(fixture.capturedAt), routes, stops, stopRoutes }
+    })
+}
+function bookmarkFor(fixture, id, stopId) {
     const route = fixture.routes.find((candidate) => candidate.id === id)
-    const visit = route.stops[0]
+    const visit = stopId ? route.stops.find((stop) => stop.id === stopId) : route.stops[0]
     return {
         id: `${id}:${visit.id}:${visit.seq}`,
         routeId: id,
@@ -41,7 +50,7 @@ const bookmarks = ['CTB:8P:O:1', 'KMB:118:I:1'].map((id) => {
         route,
         stop: fixture.stops[visit.id],
     }
-})
+}
 
 // Runs only in Safari's isolated automation session on a temporary loopback origin.
 function installReplay(fixture) {
@@ -131,6 +140,7 @@ async function bootstrap({ fixture, variants, snapshots, bookmarks, scheme }) {
 }
 
 let scheme = 'light'
+let fixture = transit
 let frameHtml = ''
 const server = createServer(async (request, response) => {
     try {
@@ -171,8 +181,14 @@ const server = createServer(async (request, response) => {
             const data = {
                 fixture,
                 variants,
-                snapshots,
-                bookmarks: [bookmarks[scheme === 'light' ? 0 : 1]],
+                snapshots: snapshotsFor(fixture),
+                bookmarks: [
+                    bookmarkFor(
+                        fixture,
+                        scheme === 'light' ? 'CTB:8P:O:1' : 'KMB:118:I:1',
+                        fixture === comparison ? shared.stopId : undefined,
+                    ),
+                ],
                 scheme,
             }
             const setup = JSON.stringify(data).replaceAll('<', '\\u003c')
@@ -270,7 +286,15 @@ try {
     session = created.sessionId
     console.log(`Capturing with Safari ${created.capabilities.browserVersion}`)
     await command(`/session/${session}/window/rect`, { width: 800, height: 1200 })
-    for (scheme of ['light', 'dark']) {
+    // Keep the shared-stop predictions on their own replay clock.
+    for (const example of [
+        { scheme: 'light', fixture: comparison, screens: ['saved'] },
+        { scheme: 'light', fixture: transit, screens: ['route', 'compact'] },
+        { scheme: 'dark', fixture: transit, screens: ['saved', 'route', 'compact'] },
+    ]) {
+        if (process.argv.includes('--comparison-only') && example.fixture !== comparison) continue
+        scheme = example.scheme
+        fixture = example.fixture
         await command(`/session/${session}/url`, { url: `${captureOrigin}/__capture` })
         const iframe = await command(`/session/${session}/element`, {
             using: 'css selector',
@@ -280,7 +304,16 @@ try {
         await waitFor(
             'return window.captureWorkerReady && ["light","dark"].includes(document.documentElement.dataset.theme) && document.querySelectorAll(".arrival-time").length > 0 && !document.querySelector(".arrival-skeleton, .arrival-panel.stale, .arrival-top button[aria-busy=true]")',
         )
-        for (const screen of ['saved', 'route']) {
+        for (const screen of example.screens) {
+            if (screen === 'saved' && scheme === 'light') {
+                await execute('document.querySelector(".other-routes-toggle").click()')
+                await waitFor(
+                    'return !!document.querySelector(".other-routes tbody tr") && !document.querySelector(".other-routes + [role=status]")',
+                )
+                await execute(`const card = document.querySelector('.bookmark-card')
+                    const top = document.querySelector('.app-header').getBoundingClientRect().bottom
+                    window.scrollBy({top: card.getBoundingClientRect().top - top - 8, behavior: 'instant'})`)
+            }
             if (screen === 'route') {
                 await execute('document.querySelector(".bookmark-route").click()')
                 await waitFor(
@@ -293,8 +326,30 @@ try {
             }
             await settleRendering()
             if (screen === 'route') {
+                if (scheme === 'light') {
+                    // Show the operator stop list so a dated next departure won't age in the README.
+                    const picker = '.variant-picker [aria-haspopup="menu"]'
+                    await waitFor(`return !!document.querySelector('${picker}')`)
+                    await execute(`document.querySelector('${picker}').click()`)
+                    const operator = `[...document.querySelectorAll('[role="menuitemradio"]')].find(item => item.textContent.includes('營辦商站序'))`
+                    await waitFor(`return !!${operator}`)
+                    await execute(`${operator}.click()`)
+                    await waitFor(
+                        `return document.querySelector('${picker}').textContent.includes('營辦商站序') && !document.querySelector('.arrival-skeleton, .arrival-top button[aria-busy=true]')`,
+                    )
+                }
                 // Bookmark navigation aligns the saved stop. Capture the route heading instead.
                 await execute('window.scrollTo({ top: 0, behavior: "instant" })')
+                await settleRendering()
+            }
+            if (screen === 'compact') {
+                await execute(`const row = document.querySelectorAll('.stop-row')[2]
+                    window.scrollBy({top: row.getBoundingClientRect().top -
+                        document.querySelector('.app-header').getBoundingClientRect().bottom - 52,
+                        behavior: 'instant'})`)
+                await waitFor(
+                    'return !!document.querySelector(".route-compact-header") && !document.querySelector(".arrival-skeleton, .arrival-top button[aria-busy=true]")',
+                )
                 await settleRendering()
             }
             const rendering = await execute(`return {

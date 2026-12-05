@@ -14,6 +14,18 @@ export function sameName(a: Localized, b: Localized) {
     )
 }
 
+// Citybus often appends the road after a comma. Keep the full KMB name
+// so a shared road or two differently qualified names cannot establish a match.
+function sameStopName(a: Stop, b: Stop) {
+    if (sameName(a.name, b.name)) return true
+    const [ctb, kmb] = a.provider === 'CTB' ? [a, b] : [b, a]
+    if (ctb.provider !== 'CTB' || kmb.provider !== 'KMB') return false
+    return sameName(kmb.name, {
+        en: ctb.name.en.split(/[,，]/, 1)[0],
+        tc: ctb.name.tc.split(/[,，]/, 1)[0],
+    })
+}
+
 // O/I is operator-local: e.g. KMB 106 O is Citybus 106 I.
 export function sameJourney(a: Route, b: Route) {
     return sameName(a.origin, b.origin) && sameName(a.destination, b.destination)
@@ -76,7 +88,7 @@ export function matchJointStops(route: Route, partner: Route, stops: Record<stri
         const x = stops[a.id],
             y = stops[b.id]
         const meters = distance(x, y)
-        if (!Number.isFinite(meters) || meters > (sameName(x.name, y.name) ? 150 : 60))
+        if (!Number.isFinite(meters) || meters > 150 || (meters > 60 && !sameStopName(x, y)))
             return Infinity
         return meters
     }

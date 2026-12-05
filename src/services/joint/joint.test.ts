@@ -98,6 +98,44 @@ describe('official joint membership and direction/stop matching', () => {
     it('uses the partner sequence instead of assuming matching sequence or bound', () => {
         expect(matchJointStop(kmb, ctb, 'KMB:2', 2, stops)).toEqual({ id: 'CTB:2', seq: 12 })
     })
+    it('pairs the N122 Model Housing Estate poles in either order within 150 m', () => {
+        const primary = { ...kmb, number: 'N122', stops: [{ id: 'KMB:C8946B416C2ED8EA', seq: 31 }] }
+        const partner = { ...ctb, number: 'N122', stops: [{ id: 'CTB:002677', seq: 31 }] }
+        const a = primary.stops[0],
+            b = partner.stops[0]
+        const poles: Record<string, Stop> = {
+            [a.id]: {
+                id: a.id,
+                code: 'C8946B416C2ED8EA',
+                provider: 'KMB',
+                name: { en: 'MODEL HOUSING ESTATE', tc: '模範邨' },
+                lat: 22.291096,
+                lng: 114.208934,
+            },
+            [b.id]: {
+                id: b.id,
+                code: '002677',
+                provider: 'CTB',
+                name: { en: "Model Housing Estate, King's Road", tc: '模範邨, 英皇道' },
+                lat: 22.291670382091,
+                lng: 114.20785144053,
+            },
+        }
+        expect(matchJointStop(primary, partner, a.id, a.seq, poles)).toEqual(b)
+        expect(matchJointStop(partner, primary, b.id, b.seq, poles)).toEqual(a)
+        expect(
+            matchJointStop(primary, partner, a.id, a.seq, {
+                ...poles,
+                [b.id]: { ...poles[b.id], lng: 114.207 },
+            }),
+        ).toBeNull()
+        expect(
+            matchJointStop(primary, partner, a.id, a.seq, {
+                ...poles,
+                [a.id]: { ...poles[a.id], name: { en: "King's Road", tc: '英皇道' } },
+            }),
+        ).toBeNull()
+    })
     it('rejects repeated visits, remote stops, ambiguous neighbours and crossed order', () => {
         expect(
             matchJointStop(

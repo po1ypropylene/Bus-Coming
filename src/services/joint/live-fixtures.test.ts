@@ -17,7 +17,11 @@ for (const [number, data] of [
             const partner = route.jointPartners![0]
             expect(partner.bound === route.bound).toBe(number === '102')
             const matched = matchJointStops(route, partner, stops)
-            expect(matched.length / route.stops.length).toBeGreaterThan(0.8)
+            expect(matched.map(({ a }) => a)).toEqual(route.stops)
+            const citybusOnly = number === '102' && route.bound === 'I' ? [17, 18] : []
+            expect(matched.map(({ b }) => b)).toEqual(
+                partner.stops.filter(({ seq }) => !citybusOnly.includes(seq)),
+            )
         }
     })
 }

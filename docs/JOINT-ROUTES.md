@@ -50,7 +50,9 @@ app.
 3. Never equate provider `O`/`I` codes. The live **106** fixture has KMB outbound paired with Citybus inbound; **102**
    uses matching bounds. Both directions are tested.
 4. Match stops using unique visits and mutual nearest candidates along the paired journey. The distance threshold is
-   60m, or 150m for matching normalized bilingual stop names. Reject alternatives within 10m of the best candidate,
+   60m, or 150m when normalized stop names agree in English or Traditional Chinese. The full KMB name may also
+   match the Citybus name before its first comma, which often introduces a road name. This exception applies only
+   to stops. Reject alternatives within 10m of the best candidate,
    repeated stop IDs, missing metadata, and matches that cross route order. This is conservative geographic inference,
    not an official provider-stop crosswalk.
 5. Preserve each operator's stop ID, bound, service and original sequence for its ETA call. Existing KMB strict

@@ -63,6 +63,13 @@ includes it. The original route IDs remain indexed so old Citybus and KMB bookma
 migration or rewriting. New bookmarks strip derived partners. Stored backup fields never authorize membership: the
 current TD catalogue does.
 
+Settings → Joint route stop names selects KMB / LWB (default) or Citybus. The choice sets the
+route badge colour and the bilingual names of matched visits, including existing bookmarks.
+The optional `jointOperator` preference travels in backups. Names are resolved from the current
+snapshots or on-demand Citybus details. Missing or ambiguous matches retain their original names.
+Switching preserves bookmark IDs, groups, order and the operator visit used for arrivals. Nearby
+lists physical stops under their own operator names, since a stop can serve unrelated routes.
+
 Paired journeys use KMB's standard stop list and order. Citybus can list extra stops that the regular
 journey skips. For example, 102 toward Shau Kei Wan has 34 displayed stops. Oi Yin Street is stop 33
 and uses Citybus sequence 35. Opening through Citybus retains matched Citybus visit IDs for saved and

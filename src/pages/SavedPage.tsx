@@ -27,6 +27,7 @@ export function SavedPage() {
         user,
         snapshots,
         byRoute,
+        stopName,
         lang,
         openRoute,
         updateUser,
@@ -152,7 +153,9 @@ export function SavedPage() {
                                         >
                                             <RouteBadge route={route} />
                                             <span>
-                                                <strong>{stop.name[lang]}</strong>
+                                                <strong>
+                                                    {stopName(route, stop, b.seq)[lang]}
+                                                </strong>
                                                 <small>
                                                     {t.toward} {route.destination[lang]}
                                                 </small>

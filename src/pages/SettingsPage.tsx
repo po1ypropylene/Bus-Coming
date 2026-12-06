@@ -84,6 +84,25 @@ export function SettingsPage() {
                             <option value="tc">繁體中文</option>
                         </select>
                     </div>
+                    <div className="setting-row">
+                        <span>
+                            <BusFront size={20} />
+                            {t.jointOperator}
+                        </span>
+                        <select
+                            aria-label={t.jointOperator}
+                            value={user.jointOperator ?? 'KMB'}
+                            onChange={(event) =>
+                                updateUser({
+                                    ...user,
+                                    jointOperator: event.target.value === 'CTB' ? 'CTB' : 'KMB',
+                                })
+                            }
+                        >
+                            <option value="KMB">{company('KMB', tc)}</option>
+                            <option value="CTB">{company('CTB', tc)}</option>
+                        </select>
+                    </div>
                     <ThemePicker />
                 </section>
                 <div className="section-heading">

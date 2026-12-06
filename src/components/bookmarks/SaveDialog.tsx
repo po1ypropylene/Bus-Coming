@@ -1,3 +1,4 @@
+import { useApp } from '../../app/AppContext'
 import { Bookmark as BookmarkIcon, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { RouteBadge } from '../../components/routes/RouteBadge'
@@ -20,6 +21,7 @@ export function SaveDialog({
     const dialog = useRef<HTMLDialogElement>(null)
     const id = useId()
     const pressedOutside = useRef(false)
+    const { stopName } = useApp()
     const [group, setGroup] = useState(item.group)
     useEffect(() => {
         const element = dialog.current!
@@ -81,7 +83,9 @@ export function SaveDialog({
                 </div>
                 <div className="save-preview">
                     <RouteBadge route={item.route} />
-                    <span>{item.stop.name[t === strings.tc ? 'tc' : 'en']}</span>
+                    <span>
+                        {stopName(item.route, item.stop, item.seq)[t === strings.tc ? 'tc' : 'en']}
+                    </span>
                 </div>
                 <label htmlFor={`${id}-group`}>{t.group}</label>
                 <input

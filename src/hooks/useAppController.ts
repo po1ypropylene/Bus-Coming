@@ -1,4 +1,5 @@
 import { useRouteNavigation } from './useRouteNavigation'
+import { useJointNames } from './useJointNames'
 import { jointRoutes } from '../services/joint/matching'
 import { useAppUpdate } from './useAppUpdate'
 import { useEffect, useMemo, useState } from 'react'
@@ -91,6 +92,7 @@ export function useAppController() {
         )
     }
 
+    const jointNames = useJointNames(user, byRoute, stops, currentRoute)
     const backups = useBackups(user, updateUser, setNotice, t)
     return {
         appUpdate,
@@ -122,6 +124,7 @@ export function useAppController() {
         groups,
         updateUser,
         bookmark,
+        ...jointNames,
         currentRoute,
         ...search,
         ...nearbyState,

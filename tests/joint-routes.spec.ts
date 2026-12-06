@@ -27,7 +27,10 @@ const stops: Record<string, Stop> = Object.fromEntries(
                 id: s.id,
                 code: s.id.slice(4),
                 provider: r.provider,
-                name: { en: `Stop ${i + 1}`, tc: `車站${i + 1}` },
+                name: {
+                    en: `Stop ${i + 1}${r.provider === 'CTB' ? ', Example Road' : ''}`,
+                    tc: `車站${i + 1}`,
+                },
                 lat: 22.3 + i * 0.003,
                 lng: 114.17,
             },
@@ -202,6 +205,33 @@ test('official joint data merges listings, combines ETAs, excludes Citybus-only 
     await page.locator('.back-button').click()
     await navigateTab(page, 'Settings')
     await expect(page.getByText('Joint routes · Transport Department')).toBeVisible()
+    const preference = page.getByRole('combobox', { name: 'Joint route stop names' })
+    await expect(preference).toHaveValue('KMB')
+    await preference.selectOption('CTB')
+    await page.reload()
+    const savedRoute = page.locator('.bookmark-route').last()
+    await expect(savedRoute).toContainText('Stop 2, Example Road')
+    await expect(savedRoute.locator('.route-badge.ctb')).toBeVisible()
+    await savedRoute.click()
+    await expect(page.locator('.stop-row.expanded')).toContainText('Stop 2, Example Road')
+    await expect(page.locator('.arrival-time')).toHaveCount(2)
+    await expect(page.locator('.route-heading .route-badge.ctb')).toBeVisible()
+    await page.locator('.back-button').click()
+    await navigateTab(page, 'Routes')
+    await expect(
+        page.locator('.route-row .route-badge.ctb').filter({ hasText: '106' }),
+    ).toHaveCount(1)
+    await navigateTab(page, 'Settings')
+    await preference.selectOption('KMB')
+    await navigateTab(page, 'Saved')
+    await expect(savedRoute).not.toContainText('Example Road')
+    await expect(savedRoute.locator('.route-badge.kmb')).toBeVisible()
+    expect(
+        await page.evaluate(
+            () => JSON.parse(localStorage.getItem('bus-coming-user-v1')!).bookmarks,
+        ),
+    ).toEqual(saved.bookmarks)
+    await navigateTab(page, 'Settings')
     await page.getByRole('combobox', { name: 'Language' }).selectOption('tc')
     await expect(page.getByText('聯營路線 · 運輸署')).toBeVisible()
 })

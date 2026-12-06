@@ -102,6 +102,9 @@ export function validateUserData(input: unknown): UserData {
     const data = input as UserData
     if (
         data.version !== 1 ||
+        (data.jointOperator !== undefined &&
+            data.jointOperator !== 'KMB' &&
+            data.jointOperator !== 'CTB') ||
         (data.appearance !== undefined && !APPEARANCES.includes(data.appearance)) ||
         (data.glass !== undefined && !validGlass(data.glass)) ||
         (data.theme !== undefined && !THEMES.includes(data.theme)) ||

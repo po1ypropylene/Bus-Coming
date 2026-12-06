@@ -52,6 +52,7 @@ export interface Bookmark {
 export interface UserData {
     version: 1
     language: Lang
+    jointOperator?: 'KMB' | 'CTB'
     appearance?: Appearance
     theme: Theme
     glass?: import('../utils/glass').GlassPreferences

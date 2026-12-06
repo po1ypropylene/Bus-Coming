@@ -168,6 +168,7 @@ export const strings = {
         gpsUnsupported: 'Location is not supported by this browser.',
         showKeypad: 'Show keypad',
         hideKeypad: 'Hide keypad',
+        jointOperator: 'Joint route stop names',
         jointData: 'Joint routes · Transport Department',
         partialEta:
             'Some operator arrivals could not be matched or loaded. Showing available arrivals.',
@@ -331,6 +332,7 @@ export const strings = {
         gpsUnsupported: '此瀏覽器不支援定位功能。',
         showKeypad: '顯示鍵盤',
         hideKeypad: '隱藏鍵盤',
+        jointOperator: '聯營路線站名',
         jointData: '聯營路線 · 運輸署',
         partialEta: '部分巴士公司的到站資料未能配對或載入，現顯示可用的資料。',
         nlbEstimate: '新大嶼山巴士預報可能根據時間表及過往行車時間計算。',

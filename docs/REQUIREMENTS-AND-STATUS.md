@@ -18,7 +18,7 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 | Settings                 | Language/appearance, provider and TD download status/timestamps, manual refresh, backup export/import, installation and app-update controls              |
 | Catalogue downloads      | Automatic worker import, independent atomic provider commits, retry/backoff, resumable checkpoints and usable previous snapshots during refresh          |
 | Citybus availability     | Early searchable index and on-demand cached route details before full import completes; optional validated shared snapshot with official-import fallback |
-| Joint routes             | Automatic TD membership, conservative journey/stop matching, KMB stop order and combined arrivals, partial-data notices and preserved old bookmarks      |
+| Joint routes             | Automatic TD membership, conservative journey/stop matching, selectable KMB or Citybus stop names and badges, combined arrivals and preserved bookmarks  |
 | Weekly refresh           | Seven-day age checks at launch, resume, reconnection and hourly while active; no promise of execution while iOS suspends the app                         |
 | Accessibility            | Keyboard focus, translated labels, reduced motion, at least 44px touch controls, 13px captions and measured theme contrast                               |
 
@@ -85,6 +85,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.9.0 passed the production build, formatting, lint, 161 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 18 targeted browser cases and the production offline smoke check. Fixtures covered switching joint stop names, reopening existing bookmarks, combined arrivals and direction changes. Physical iPhone and live operator checks remain outstanding.
 
 Version 1.8.1 passed the build, lint, formatting, 158 unit tests, toolchain checks and 44 app and joint-route browser cases in Chromium and simulated mobile WebKit. A live KMB stop response confirmed the repeated 171 prediction on 5 December. Fixture tests cover exact matching and opening the regular service. Physical iPhone verification remains outstanding.
 

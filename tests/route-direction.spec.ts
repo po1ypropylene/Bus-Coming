@@ -39,6 +39,7 @@ for (const joint of [false, true]) {
                     JSON.stringify({
                         version: 1,
                         theme: 'blue',
+                        jointOperator: 'CTB',
                         language: 'en',
                         bookmarks: [
                             {

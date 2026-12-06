@@ -169,6 +169,14 @@ describe('user data protection', () => {
     })
 })
 
+it('round-trips the joint operator preference and rejects unrelated operators', () => {
+    const data = { version: 1, language: 'tc', bookmarks: [bookmark] }
+    for (const jointOperator of ['KMB', 'CTB']) {
+        expect(validateUserData({ ...data, jointOperator }).jointOperator).toBe(jointOperator)
+    }
+    expect(() => validateUserData({ ...data, jointOperator: 'NLB' })).toThrow()
+})
+
 describe('theme preference migration', () => {
     it('defaults older backups to blue without changing bookmarks or language', () => {
         const data = validateUserData({ version: 1, language: 'tc', bookmarks: [bookmark] })

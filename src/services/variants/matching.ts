@@ -1,5 +1,5 @@
 import type { Route, Stop } from '../../types/transit'
-import { distance } from '../../utils/transit'
+import { distance, isCitybusStop } from '../../utils/transit'
 import type { RouteVariant, TimetableStop, VariantCatalog } from './types'
 
 export interface VariantEntry {
@@ -18,6 +18,61 @@ function normalize(value: string) {
         .replace(/[^A-Z0-9\u3400-\u9fff]/g, '')
 }
 
+type Visit = NonNullable<VariantEntry['api']>
+
+// The two Citybus directions can overlap for several stops. Sequence 1 alone
+// does not locate the turnaround (e.g. 27). For a shared stretch require a
+// shorter timetable ending at the turn with the very same approach.
+function circularVisits(
+    variant: RouteVariant,
+    catalog: VariantCatalog,
+    mapped: { candidates: Visit[] }[],
+) {
+    const result = new Map<number, Visit>()
+    if (variant.stops[0] !== variant.stops.at(-1)) return result
+    const termini = new Set(
+        catalog.variants
+            .filter(
+                (v) =>
+                    v.number === variant.number &&
+                    v.stops.length < variant.stops.length &&
+                    v.stops.every((id, i) => id === variant.stops[i]),
+            )
+            .map((v) => v.stops.length - 1),
+    )
+    let start = -1
+    for (const [end, entry] of mapped.entries()) {
+        if (entry.candidates.length !== 1) continue
+        const previous = start
+        start = end
+        if (previous < 0 || end === previous + 1) continue
+        const before = mapped[previous].candidates[0]
+        const after = entry.candidates[0]
+        if (before.route.bound === after.route.bound) continue
+        const turns = [...termini].filter((i) => i > previous && i < end)
+        const turn = end === previous + 2 ? previous + 1 : turns.length === 1 ? turns[0] : undefined
+        if (turn === undefined) continue
+        const leg: Visit[] = []
+        let arrivingSeq = before.seq
+        for (let i = previous + 1; i < end; i++) {
+            const { candidates } = mapped[i]
+            const arriving = candidates.filter(
+                (v) => v.route.id === before.route.id && v.seq > arrivingSeq,
+            )
+            const departing = candidates.filter((v) => v.route.id === after.route.id)
+            if (!arriving.length || departing.length !== 1 || (i < turn && arriving.length !== 1))
+                break
+            const visit = departing[0]
+            if (visit.seq !== i - previous || visit.seq >= after.seq) break
+            arrivingSeq = arriving[0].seq
+            leg.push(i < turn ? arriving[0] : visit)
+        }
+        if (leg.length === end - previous - 1)
+            leg.forEach((visit, i) => result.set(previous + i + 1, visit))
+    }
+    return result
+}
+
 // TD and operator IDs are independent. Only unique, close physical stops can be
 // paired. Preserve the complete operator route, direction and sequence for ETAs.
 export function variantEntries(
@@ -28,23 +83,34 @@ export function variantEntries(
 ): VariantEntry[] {
     const family = routes.filter((r) => r.provider === 'CTB' && r.number === variant.number)
     const ids = new Set(family.flatMap((r) => r.stops.map((s) => s.id)))
-    const available = [...ids].map((id) => stops[id]).filter((s) => s && !s.metadataMissing)
+    const available = [...ids]
+        .map((id) => (stops[id]?.id === id ? stops[id] : undefined))
+        .filter((s): s is Stop => !!s && isCitybusStop(s) && !s.metadataMissing)
     const mapped = variant.stops.map((id) => {
         const stop = catalog.stops[id]
+        const en = normalize(stop.name.en)
+        const tc = normalize(stop.name.tc)
         const matches = available
             .map((s) => ({ stop: s, meters: distance(stop, s) }))
-            .filter(
-                ({ stop: s, meters }) =>
-                    meters <= 15 ||
-                    (meters <= 80 &&
-                        (normalize(s.name.en) === normalize(stop.name.en) ||
-                            normalize(s.name.tc) === normalize(stop.name.tc))),
-            )
+            .filter(({ meters }) => meters <= 80)
+            .map((match) => ({
+                ...match,
+                names:
+                    Number(!!en && normalize(match.stop.name.en) === en) +
+                    Number(!!tc && normalize(match.stop.name.tc) === tc),
+            }))
+            .filter(({ meters, names }) => meters <= 15 || names > 0)
             .sort((a, b) => a.meters - b.meters)
+        // A TD pin can sit beside a differently named platform (27 at
+        // Braemar Hill Mansions). Prefer a unique bilingual match nearby.
+        const named = matches.filter((m) => m.names === 2)
         const match =
-            matches.length && (matches.length === 1 || matches[1].meters - matches[0].meters > 10)
-                ? matches[0].stop
-                : null
+            named.length === 1
+                ? named[0].stop
+                : matches.length &&
+                    (matches.length === 1 || matches[1].meters - matches[0].meters > 10)
+                  ? matches[0].stop
+                  : null
         const candidates = match
             ? family.flatMap((route) =>
                   route.stops
@@ -52,9 +118,11 @@ export function variantEntries(
                       .map(({ seq }) => ({ route, stop: match, seq })),
               )
             : []
-        return { stop, candidates }
+        return { stop, candidates, matches }
     })
-    return mapped.map(({ stop, candidates }, index) => {
+    const circular = circularVisits(variant, catalog, mapped)
+    const entries: VariantEntry[] = mapped.map(({ stop, candidates }, index) => {
+        if (circular.has(index)) return { stop, api: circular.get(index) }
         let api = candidates.length === 1 ? candidates[0] : undefined
         const before = mapped.slice(0, index).findLast((e) => e.candidates.length === 1)
             ?.candidates[0]
@@ -65,8 +133,6 @@ export function variantEntries(
         if (new Set(candidates.map((visit) => visit.route.id)).size < candidates.length) {
             if (
                 !before ||
-                !after ||
-                before.route.id !== after.route.id ||
                 mapped.some(
                     (entry, i) =>
                         i !== index && entry.candidates[0]?.stop.id === candidates[0].stop.id,
@@ -74,6 +140,22 @@ export function variantEntries(
             )
                 return { stop }
             const visits = candidates.filter((visit) => visit.route.id === before.route.id)
+            // A terminating pattern can end at consecutive duplicate final
+            // sequences (720P). Never combine a separate earlier visit.
+            if (
+                index === mapped.length - 1 &&
+                visits.length > 1 &&
+                visits.every(
+                    (v, i) =>
+                        v.seq > before.seq &&
+                        v.seq === before.route.stops.at(i - visits.length)?.seq,
+                )
+            )
+                return {
+                    stop,
+                    api: { ...visits[0], otherSequences: visits.slice(1).map((v) => v.seq) },
+                }
+            if (!after || before.route.id !== after.route.id) return { stop }
             const ordered = visits.find((visit) => before.seq < visit.seq && visit.seq < after.seq)
             if (!ordered || visits.length < 2) return { stop }
             return {
@@ -105,6 +187,28 @@ export function variantEntries(
         )
             api = undefined
         return { stop, api }
+    })
+    // Opposite platforms can be closer than the coordinate tolerance. Fill
+    // a single gap only when both neighbours identify the exact intervening
+    // sequence and its name agrees with the nearby timetable stop.
+    return entries.map((entry, index) => {
+        if (entry.api || mapped[index].candidates.length > 1) return entry
+        const before = entries[index - 1]?.api
+        const after = entries[index + 1]?.api
+        if (!before || !after || before.route.id !== after.route.id || after.seq !== before.seq + 2)
+            return entry
+        const route = before.route
+        const visit = route.stops.find((v) => v.seq === before.seq + 1)
+        if (!visit || route.stops.filter((v) => v.id === visit.id).length !== 1) return entry
+        if (
+            mapped[index].matches.some(
+                (m) => m.stop.id !== visit.id && route.stops.some((v) => v.id === m.stop.id),
+            )
+        )
+            return entry
+        const stop = mapped[index].matches.find((m) => m.stop.id === visit.id && m.names > 0)?.stop
+        if (!stop) return entry
+        return { stop: entry.stop, api: { route, stop, seq: visit.seq } }
     })
 }
 

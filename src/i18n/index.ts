@@ -10,7 +10,7 @@ export const strings = {
         variantScheduleHint:
             'Selection uses scheduled departures from the origin. Live arrivals at shared stops may include other variants. All variants remain selectable.',
         variantStopUnavailable:
-            'Live arrivals and saving are unavailable for this visit. You can still view its timetable stop information.',
+            'This stop comes from the Transport Department timetable. We could not match it to a specific Citybus stop and direction, so live arrivals and saving are unavailable.',
         variantLoading: 'Loading route variants. The operator stop list remains available.',
         variantLoadError:
             'Could not refresh route variants. Saved timetable data, when available, remains in use. Retry in Settings.',
@@ -183,7 +183,7 @@ export const strings = {
         variantScheduleHint:
             '按起點的預定開出時間選擇路線。共用巴士站的實時到站時間可能包括其他路線班次。你仍可手動選擇所有班次。',
         variantStopUnavailable:
-            '此停站暫無法提供實時到站時間或儲存功能，你仍可查看時間表的車站資料。',
+            '此站資料來自運輸署時間表。由於未能確定對應的城巴車站及行車方向，暫時無法顯示實時到站時間或儲存此站。',
         variantLoading: '正在載入路線班次，營辦商站序仍可使用。',
         variantLoadError: '未能更新路線班次。如有已儲存的時間表，仍會繼續使用。請在設定重試。',
         variantNoMatch: '此方向暫無時間表班次資料，現顯示營辦商站序。',

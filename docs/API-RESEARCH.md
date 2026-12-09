@@ -94,4 +94,12 @@ Use [TD joint membership and matching](JOINT-ROUTES.md) before combining operato
 
 On 9 December 2026 Citybus listed Statue Square (001033) at outbound 720 sequences 14 and 16, and outbound 788 sequence 10. The 720 ETA feed returned sequence 14. When a timetable lists a stop once and neighbouring visits establish the direction, combine the matching Citybus sequences in one arrival panel. Suppress identical predictions echoed across sequences. Either saved sequence opens the same stop.
 
+On 10 December 2026 Citybus listed Wing Wo Street (001185) at outbound 720 sequence 18 and inbound sequence 1. The ETA endpoint returned a successful empty list. The circular timetable lists this stop once at position 13 (TD 8008). When a closed loop changes direction between two uniquely matched adjacent stops and both legs fit, use the departing leg if it starts here. A terminating pattern still uses its arriving direction.
+
+The uppercase Wing Wo Street label came from the unmatched TD timetable row. The app displayed the unavailable message without requesting an ETA. The October fixture reproduces this with only Citybus and TD data. Matching runs against cached catalogues in memory, so existing downloads need no migration. Citybus variant matches and ETA requests require Citybus stop metadata with a matching provider, ID and code.
+
+For a longer stretch listed in both directions, the first inbound sequence can precede the actual turn. Require ordered visits and a unique shorter timetable with the same approach ending at the turn. Route 27 illustrates this at Braemar Hill. On terminating patterns such as 720P, consecutive duplicate final sequences can share predictions within the arriving direction.
+
+Prefer a unique bilingual match within the existing 80 m search radius. On 25, 27 and 85A the TD pin for Braemar Hill Mansions lies closer to Oxford Court. For competing opposite platforms, a matching name and the exact missing sequence between two confirmed neighbours can resolve a single gap. See the [network audit](CITYBUS-STOP-AUDIT.md) for coverage and unresolved cases.
+
 Map TD stops to unambiguous operator visits using ordered route evidence. Keep unmatched stops visible without ETA or save actions. Use the operator ID, direction and original sequence for every matched visit. The dated 720, 2X and 102 fixtures cover multiple patterns, a single pattern and a joint itinerary. A shared stop has no public timetable-to-live trip key.

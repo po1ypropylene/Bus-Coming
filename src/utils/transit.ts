@@ -6,6 +6,10 @@ import { DEFAULT_THEME, THEMES } from '../types/transit'
 export const routeLetters = (routes: Route[]) =>
     [...new Set(routes.flatMap((r) => r.number.toUpperCase().match(/[A-Z]/g) ?? []))].sort()
 
+export function isCitybusStop(stop: Stop) {
+    return stop.provider === 'CTB' && stop.id === `CTB:${stop.code}`
+}
+
 export function distance(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
     const rad = (n: number) => (n * Math.PI) / 180
     const x =

@@ -1,5 +1,5 @@
 import type { ArrivalResult, Lang, Route, Stop } from '../types/transit'
-import { hkTime, selectArrivals, selectCitybusArrivals } from '../utils/transit'
+import { hkTime, isCitybusStop, selectArrivals, selectCitybusArrivals } from '../utils/transit'
 import { requestJson } from './http'
 
 export { requestJson as request } from './http'
@@ -25,6 +25,8 @@ export function getArrivals(
     lang: Lang,
     options?: ArrivalRequestOptions,
 ): Promise<ArrivalResult> {
+    if (route.provider === 'CTB' && !isCitybusStop(stop))
+        return Promise.reject(new Error('Invalid Citybus stop'))
     const sequences =
         options?.combineVisits && route.provider === 'CTB'
             ? route.stops.filter((visit) => visit.id === stop.id).map((visit) => visit.seq)

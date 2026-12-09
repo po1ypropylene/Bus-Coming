@@ -40,32 +40,37 @@ export function cachedJointCatalog(value: unknown): JointCatalog | null {
         : null
 }
 
+export async function fetchJointCatalog() {
+    const numbers = new Set<string>()
+    let offset = 0
+    for (;;) {
+        const params = new URLSearchParams({
+            f: 'json',
+            where: "COMPANY_CODE IN ('KMB+CTB','LWB+CTB')",
+            outFields: 'OBJECTID,COMPANY_CODE,ROUTE_NAMEE',
+            returnGeometry: 'false',
+            orderByFields: 'OBJECTID',
+            resultOffset: String(offset),
+            resultRecordCount: '1000',
+        })
+        const page = parseJointPage(await request(`${JOINT_ENDPOINT}?${params}`))
+        page.numbers.forEach((number) => numbers.add(number))
+        offset += page.count
+        if (!page.more) break
+        if (!page.count || offset > 10000) throw new Error('Incomplete TD pagination')
+    }
+    if (!numbers.size) throw new Error('Empty TD joint-route catalogue')
+    const catalog = { updatedAt: Date.now(), numbers: [...numbers].sort() }
+    return catalog
+}
+
 export async function downloadJointCatalog(force: boolean, emit: (event: CatalogEvent) => void) {
     const database = await db()
     try {
         const cached = cachedJointCatalog((await database.get('responses', JOINT_CACHE_KEY))?.data)
         if (cached) emit({ type: 'joint', catalog: cached })
         if (cached && !force && Date.now() - cached.updatedAt < WEEK) return
-        const numbers = new Set<string>()
-        let offset = 0
-        for (;;) {
-            const params = new URLSearchParams({
-                f: 'json',
-                where: "COMPANY_CODE IN ('KMB+CTB','LWB+CTB')",
-                outFields: 'OBJECTID,COMPANY_CODE,ROUTE_NAMEE',
-                returnGeometry: 'false',
-                orderByFields: 'OBJECTID',
-                resultOffset: String(offset),
-                resultRecordCount: '1000',
-            })
-            const page = parseJointPage(await request(`${JOINT_ENDPOINT}?${params}`))
-            page.numbers.forEach((number) => numbers.add(number))
-            offset += page.count
-            if (!page.more) break
-            if (!page.count || offset > 10000) throw new Error('Incomplete TD pagination')
-        }
-        if (!numbers.size) throw new Error('Empty TD joint-route catalogue')
-        const catalog = { updatedAt: Date.now(), numbers: [...numbers].sort() }
+        const catalog = await fetchJointCatalog()
         await database.put(
             'responses',
             { at: catalog.updatedAt, generation: 1, data: catalog },

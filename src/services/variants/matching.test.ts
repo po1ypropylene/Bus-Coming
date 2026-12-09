@@ -89,3 +89,83 @@ it('rejects an isolated opposite-direction match between ordered stops on the se
     )
     expect(entries[2].api).toBeUndefined()
 })
+
+it('ignores KMB metadata even when a cached Citybus visit points to it', () => {
+    const id = 'CTB:000002'
+    const entries = variantEntries(morningVariant, timetableFixture(), [variantRoute], {
+        ...variantStops,
+        [id]: { ...variantStops[id], provider: 'KMB' },
+    })
+    expect(entries[1].api).toBeUndefined()
+})
+
+it('uses a matching short working to locate the turn inside overlapping directions', () => {
+    const catalog = timetableFixture()
+    const loop = { ...morningVariant, stops: ['1', '2', '3', '4', '5', '1'] }
+    const route = (bound: 'O' | 'I', ids: number[]) => ({
+        ...variantRoute,
+        bound,
+        id: `CTB:720:${bound}:1`,
+        stops: ids.map((id, i) => ({ id: `CTB:00000${id}`, seq: i + 1 })),
+    })
+    const family = [route('O', [1, 2, 3, 4]), route('I', [3, 4, 5, 1])]
+    const visits = () =>
+        variantEntries(loop, catalog, family, variantStops)
+            .slice(2, 4)
+            .map((e) => e.api?.route.bound)
+    expect(visits()).toEqual([undefined, undefined])
+    catalog.variants.push({ ...morningVariant, stops: ['1', '2', '3', '4'] })
+    expect(visits()).toEqual(['O', 'I'])
+})
+
+it('separates circular boarding from consecutive outbound terminal duplicates like 720P', () => {
+    const catalog = timetableFixture()
+    const outbound = {
+        ...variantRoute,
+        stops: [...variantRoute.stops.slice(0, 3), { id: 'CTB:000003', seq: 4 }],
+    }
+    const inbound = {
+        ...variantRoute,
+        id: 'CTB:720:I:1',
+        bound: 'I' as const,
+        stops: [3, 4, 1].map((id, i) => ({ id: `CTB:00000${id}`, seq: i + 1 })),
+    }
+    const match = (stops: string[]) =>
+        variantEntries({ ...morningVariant, stops }, catalog, [outbound, inbound], variantStops)[2]
+            .api
+    expect(match(['1', '2', '3', '4', '1'])).toMatchObject({ route: inbound, seq: 1 })
+    expect(match(['1', '2', '3'])).toMatchObject({ route: outbound, seq: 3, otherSequences: [4] })
+})
+
+it('uses both neighbours to distinguish nearby opposite platforms only with name evidence', () => {
+    const catalog = timetableFixture()
+    const other = { ...variantStops['CTB:000002'], id: 'CTB:999999', code: '999999' }
+    const opposite = {
+        ...variantRoute,
+        id: 'CTB:720:I:1',
+        bound: 'I' as const,
+        stops: [{ id: other.id, seq: 1 }],
+    }
+    const match = () =>
+        variantEntries(morningVariant, catalog, [variantRoute, opposite], {
+            ...variantStops,
+            [other.id]: other,
+        })[1].api
+    expect(match()?.stop.id).toBe('CTB:000002')
+    catalog.stops['2'].name = { en: 'Different', tc: '其他' }
+    expect(match()).toBeUndefined()
+})
+
+it('prefers a unique bilingual match over a closer differently named stop as on route 27', () => {
+    const catalog = timetableFixture()
+    const correct = variantStops['CTB:000002']
+    const nearby = { ...variantStops['CTB:000004'], lat: correct.lat, lng: correct.lng }
+    const stops = {
+        ...variantStops,
+        [nearby.id]: nearby,
+        [correct.id]: { ...correct, lat: correct.lat + 0.0002 },
+    }
+    expect(variantEntries(morningVariant, catalog, [variantRoute], stops)[1].api?.stop.id).toBe(
+        correct.id,
+    )
+})

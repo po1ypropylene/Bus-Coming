@@ -1,6 +1,6 @@
 # Requirements and implementation status
 
-Last updated: 5 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
+Last updated: 10 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
 deployment, and [API research](API-RESEARCH.md) for operator contracts and dated observations.
 
 ## Implemented behavior
@@ -24,7 +24,7 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 
 Opening a bookmark expands the saved visit and aligns its ETA with the card. Tapping the selected Saved tab, using the route back button or swiping right from the left edge returns to the prior list position and selected group.
 
-Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. When Citybus lists multiple sequences for a single timetable stop and surrounding stops establish the direction, the stop has one arrival list and one save button. Saved visits use the same combined predictions. Paired joint journeys follow KMB’s stop list.
+Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. When Citybus lists multiple sequences for a single timetable stop and surrounding stops establish the direction, the stop has one arrival list and one save button. Saved visits use the same combined predictions. At a confirmed circular turnaround such as 720 Wing Wo Street, arrivals and saves use the departing Citybus direction. Paired joint journeys follow KMB’s stop list.
 
 ## Arrival correctness and presentation
 
@@ -85,6 +85,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.9.4 passed the production build, formatting, lint, 168 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 22 route variant and joint route cases. Offline and update checks passed in isolation after intermittent WebKit failures. The cached 720 regression verifies the Citybus request and empty response display. The [network audit](CITYBUS-STOP-AUDIT.md) records data sources and remaining unmatched visits. Physical iPhone behavior and live predictions across the network remain unverified.
 
 Version 1.9.3 passed the build, formatting, lint, 162 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 28 targeted browser cases and the offline and update checks. Fixtures covered combined Citybus predictions, duplicate removal and reopening an alternate saved sequence. Physical iPhone and live ETA checks remain unverified for this change.
 

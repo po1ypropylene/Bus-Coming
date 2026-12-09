@@ -1,5 +1,6 @@
 import { GlassButton } from '@zakisheriff/liquid-glass'
 import { RouteStickyHeader } from '../components/routes/RouteStickyHeader'
+import { isCitybusStop } from '../utils/transit'
 import { oppositeRoute } from '../utils/routeDirection'
 import { ArrowLeft, ArrowRightLeft } from 'lucide-react'
 import { useApp } from '../app/AppContext'
@@ -72,7 +73,9 @@ function RouteDetails({ route }: { route: Route }) {
               api,
           }))
         : itinerary.entries.flatMap(({ id, seq, route: stopRoute }) =>
-              itinerary.stops[id]
+              itinerary.stops[id] &&
+              (stopRoute.provider !== 'CTB' ||
+                  (itinerary.stops[id].id === id && isCitybusStop(itinerary.stops[id])))
                   ? [
                         {
                             key: `${id}:${seq}`,

@@ -2,12 +2,13 @@ import { navigateTab } from './navigation'
 import { test, expect } from './test'
 import AxeBuilder from '@axe-core/playwright'
 import { timetableFixture, variantRoute, variantStops } from '../src/services/variants/fixtures'
+import captured from '../src/services/variants/fixtures/720.json' with { type: 'json' }
 import type { Page } from '@playwright/test'
 
 async function prepare(
     page: Page,
     anchor = false,
-    patterns: 'multiple' | 'none' | 'single' | 'duplicate' | 'repeated' = 'multiple',
+    patterns: 'multiple' | 'none' | 'single' | 'duplicate' | 'repeated' | 'circular' = 'multiple',
 ) {
     const catalog = timetableFixture()
     const route = structuredClone(variantRoute)
@@ -60,7 +61,7 @@ async function prepare(
         }),
     )
     await page.addInitScript(
-        ({ route, stops, catalog, anchor }) => {
+        ({ route, routes, stops, catalog, anchor }) => {
             const stop = stops[route.stops.find((visit) => visit.seq === 4)!.id]
             localStorage.setItem(
                 'bus-coming-user-v1',
@@ -97,7 +98,7 @@ async function prepare(
                     tx.objectStore('snapshots').put({
                         provider,
                         updatedAt: Date.now(),
-                        routes: provider === 'CTB' ? [route] : [],
+                        routes: provider === 'CTB' ? routes : [],
                         stops: provider === 'CTB' ? stops : {},
                         stopRoutes: {},
                     })
@@ -117,7 +118,15 @@ async function prepare(
                 tx.oncomplete = () => request.result.close()
             }
         },
-        { route, stops: variantStops, catalog, anchor },
+        patterns === 'circular'
+            ? {
+                  route: captured.operator.routes[0],
+                  routes: captured.operator.routes,
+                  stops: captured.operator.stops as typeof variantStops,
+                  catalog: captured.catalog,
+                  anchor,
+              }
+            : { route, routes: [route], stops: variantStops, catalog, anchor },
     )
     await page.goto('/')
 }
@@ -297,4 +306,21 @@ test('reopens an existing bookmark for the alternate Citybus sequence', async ({
     await expect(page.locator('.variant-name')).toHaveText('Morning · Wing Wo Street')
     await expect(page.locator('.arrival-clock')).toHaveText(['07:58', '08:00'])
     await expect(page.getByRole('button', { name: 'Stop saved', exact: true })).toHaveCount(1)
+})
+
+test('cached circular 720 uses Citybus Wing Wo Street and handles an empty ETA response', async ({
+    page,
+}) => {
+    await prepare(page, false, 'circular')
+    await page.route('**/eta/CTB/001185/720', (req) => req.fulfill({ json: { data: [] } }))
+    await navigateTab(page, 'Routes')
+    await page.getByRole('textbox', { name: 'Route number' }).fill('720')
+    await page.locator('.route-row').first().click()
+    const row = page.locator('.stop-row').nth(12)
+    await expect(row).toContainText('Wing Wo Street, Connaught Road Central')
+    const request = page.waitForRequest('**/eta/CTB/001185/720')
+    await row.locator('.stop-main').click()
+    await request
+    await expect(row).toContainText('No arrival estimate')
+    await expect(row.getByRole('button', { name: 'Save stop' })).toBeVisible()
 })

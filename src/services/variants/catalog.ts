@@ -108,6 +108,22 @@ async function downloadFile(url: string, max: number) {
     return bytes
 }
 
+export async function fetchVariantCatalog() {
+    // Only English ZIP tables needed for Citybus are inflated. Chinese labels
+    // are small standalone tables; fare tables never occupy worker memory.
+    const [archive, names, stops] = await Promise.all([
+        downloadFile(`${GTFS_BASE}en/gtfs.zip`, 20 * 1024 * 1024),
+        downloadFile(`${GTFS_BASE}tc/routes.txt`, 2 * 1024 * 1024),
+        downloadFile(`${GTFS_BASE}tc/stops.txt`, 4 * 1024 * 1024),
+    ])
+    const decoder = new TextDecoder()
+    const catalog = cachedVariantCatalog(
+        parseGtfs(archive, decoder.decode(names), decoder.decode(stops)),
+    )
+    if (!catalog) throw new Error('Invalid Citybus timetable')
+    return catalog
+}
+
 export async function downloadVariantCatalog(force: boolean, emit: (event: CatalogEvent) => void) {
     const database = await db()
     try {
@@ -116,18 +132,7 @@ export async function downloadVariantCatalog(force: boolean, emit: (event: Catal
         )
         if (cached) emit({ type: 'variants', catalog: cached })
         if (cached && !force && Date.now() - cached.updatedAt < WEEK) return
-        // Only English ZIP tables needed for Citybus are inflated. Chinese labels
-        // are small standalone tables; fare tables never occupy worker memory.
-        const [archive, names, stops] = await Promise.all([
-            downloadFile(`${GTFS_BASE}en/gtfs.zip`, 20 * 1024 * 1024),
-            downloadFile(`${GTFS_BASE}tc/routes.txt`, 2 * 1024 * 1024),
-            downloadFile(`${GTFS_BASE}tc/stops.txt`, 4 * 1024 * 1024),
-        ])
-        const decoder = new TextDecoder()
-        const catalog = cachedVariantCatalog(
-            parseGtfs(archive, decoder.decode(names), decoder.decode(stops)),
-        )
-        if (!catalog) throw new Error('Invalid Citybus timetable')
+        const catalog = await fetchVariantCatalog()
         await database.put(
             'responses',
             { at: catalog.updatedAt, generation: 1, data: catalog },

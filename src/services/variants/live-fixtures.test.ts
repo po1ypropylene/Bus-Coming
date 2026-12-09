@@ -38,8 +38,16 @@ it('selects real 720 morning, normal and evening patterns without equating TD an
     expect(morning.stops.some((s) => catalog.stops[s].name.en.includes('CITYPLAZA'))).toBe(false)
     expect(normal.stops.some((s) => catalog.stops[s].name.en.includes('CITYPLAZA'))).toBe(true)
     const circular = outbound.find((v) => v.id.startsWith('TD:1775:'))!
-    const uncertain = variantEntries(circular, catalog, routes, stops).filter((e) => !e.api)
-    expect(uncertain.map((e) => e.stop.name.en)).toEqual(['WING WO STREET, CONNAUGHT ROAD CENTRAL'])
+    const entries = variantEntries(circular, catalog, routes, stops)
+    expect(entries.every((entry) => entry.api?.stop.provider === 'CTB')).toBe(true)
+    expect(entries[12].api).toMatchObject({
+        route: { bound: 'I' },
+        seq: 1,
+        stop: { id: 'CTB:001185', name: { en: 'Wing Wo Street, Connaught Road Central' } },
+    })
+    expect(variantEntries(morning, catalog, routes, stops).at(-1)?.api?.route.bound).toBe('O')
+    const openPath = { ...circular, stops: circular.stops.slice(0, -1) }
+    expect(variantEntries(openPath, catalog, routes, stops)[12].api).toBeUndefined()
 })
 
 it('leaves real 2X directions on their original operator itinerary', () => {

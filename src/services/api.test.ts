@@ -88,3 +88,17 @@ it('expires automatic cache entries at 15 seconds', async () => {
     expect((await getArrivals(route, stop, 1, 'en')).arrivals).toHaveLength(3)
     expect(fetch).toHaveBeenCalledTimes(2)
 })
+
+it('rejects foreign Citybus stop identities before cache lookup or network access', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(response(1))
+    vi.stubGlobal('fetch', fetch)
+    const { getArrivals } = await import('./api')
+    await getArrivals(route, stop, 1, 'en')
+    for (const foreign of [
+        { ...stop, provider: 'KMB' as const },
+        { ...stop, id: 'KMB:003155' },
+        { ...stop, code: 'OTHER' },
+    ])
+        await expect(getArrivals(route, foreign, 1, 'en')).rejects.toThrow('Invalid Citybus stop')
+    expect(fetch).toHaveBeenCalledOnce()
+})

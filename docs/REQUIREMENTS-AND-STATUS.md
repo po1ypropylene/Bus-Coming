@@ -86,6 +86,10 @@ no longer exists shows unavailable and asks the user to save it again. App updat
 
 ## Limits and verification
 
+Version 1.9.2 passed clean installs, build, lint, formatting, 162 unit tests, toolchain and publisher checks. Chromium and simulated mobile WebKit passed 21 targeted browser cases plus offline and update checks. Lighthouse ran only in Chromium. npm reported zero vulnerabilities.
+
+Using Node 24.22.1 and npm 10.9.2 locally, Wrangler 4.172.1 packaged all 14 app assets in a dry run. The local Worker served the app, navigation fallback, service worker and manifest. The separate catalogue configuration passed a dry run with a placeholder asset. Hosted deployment and physical iPhone behavior remain unverified.
+
 Version 1.9.1 passed the production build, formatting, lint, 162 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 26 targeted browser cases and the offline and update checks. Live Citybus data confirmed the repeated 720 visit and sequence 14 predictions. Browser tests used fixtures for separate arrivals, saving and reopening. Physical iPhone testing remains outstanding.
 
 Version 1.9.0 passed the production build, formatting, lint, 161 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 18 targeted browser cases and the production offline smoke check. Fixtures covered switching joint stop names, reopening existing bookmarks, combined arrivals and direction changes. Physical iPhone and live operator checks remain outstanding.

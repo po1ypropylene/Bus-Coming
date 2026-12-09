@@ -12,6 +12,12 @@ In Safari use Share → Add to Home Screen with **Open as Web App** enabled. Lau
 
 ## Production hosting
 
+For Cloudflare Workers Builds, use `npm run build` followed by `npx wrangler deploy`. The root
+`wrangler.jsonc` serves the built `dist/` as static assets and handles client-side navigation.
+This keeps Wrangler from automatically installing a Vite plugin and rebuilding the app during
+deployment. Check the package locally with `npx wrangler deploy --dry-run` after building.
+The Citybus catalogue uses its own configuration in `cloudflare/citybus.wrangler.jsonc`.
+
 Run `npm run build`. Use `npm run preview` for local checks. Publish the complete `dist/` at the root of the authorized HTTPS origin. The production build includes the service worker.
 
 Revalidate `/sw.js`, `/index.html`, `/` and the manifest with `Cache-Control: no-cache`. Serve `/sw.js` as JavaScript. Hashed assets can use `public, max-age=31536000, immutable`. Deploy atomically and retain previous hashed assets during rollout.

@@ -7,9 +7,17 @@ import type { Page } from '@playwright/test'
 async function prepare(
     page: Page,
     anchor = false,
-    patterns: 'multiple' | 'none' | 'single' | 'duplicate' = 'multiple',
+    patterns: 'multiple' | 'none' | 'single' | 'duplicate' | 'repeated' = 'multiple',
 ) {
     const catalog = timetableFixture()
+    const route = structuredClone(variantRoute)
+    if (patterns === 'repeated') {
+        route.stops.splice(3, 0, { id: 'CTB:000002', seq: 4 })
+        route.stops.forEach((visit, index) => {
+            visit.seq = index + 1
+        })
+        catalog.stops['2'].name = { en: 'SHARED STOP', tc: '共用車站' }
+    }
     if (patterns === 'none') catalog.variants = []
     if (patterns === 'single') catalog.variants = catalog.variants.slice(0, 1)
     if (patterns === 'duplicate')
@@ -92,7 +100,7 @@ async function prepare(
                 tx.oncomplete = () => request.result.close()
             }
         },
-        { route: variantRoute, stops: variantStops, catalog, anchor },
+        { route, stops: variantStops, catalog, anchor },
     )
     await page.goto('/')
 }
@@ -249,3 +257,28 @@ for (const patterns of ['none', 'single', 'duplicate'] as const) {
         await expect(page.locator('.stop-main')).toHaveCount(6)
     })
 }
+
+test('keeps repeated Citybus predictions and bookmarks on their exact sequences', async ({
+    page,
+}) => {
+    await prepare(page, false, 'repeated')
+    await open720(page)
+    await page.locator('.stop-main').filter({ hasText: 'Shared stop' }).click()
+    const first = page.locator('.stop-visit').filter({ hasText: 'Citybus stop sequence 2' })
+    const second = page.locator('.stop-visit').filter({ hasText: 'Citybus stop sequence 4' })
+    await expect(first.locator('.arrival-clock')).toHaveText('08:00')
+    await second.locator('.arrival-panel').scrollIntoViewIfNeeded()
+    await expect(second.locator('.arrival-times')).toHaveAttribute('aria-busy', 'false')
+    await expect(second.locator('.arrival-clock')).toHaveCount(0)
+    await second.getByRole('button', { name: 'Save stop', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    expect(
+        await page.evaluate(
+            () => JSON.parse(localStorage.getItem('bus-coming-user-v1')!).bookmarks[0].seq,
+        ),
+    ).toBe(4)
+    await navigateTab(page, 'Saved')
+    await page.locator('.bookmark-route').click()
+    await expect(page.locator('.variant-name')).toHaveText('Morning · Wing Wo Street')
+    await expect(page.locator('.stop-visit').first()).toContainText('Citybus stop sequence 4')
+})

@@ -4,7 +4,11 @@ import type { RouteVariant, TimetableStop, VariantCatalog } from './types'
 
 export interface VariantEntry {
     stop: TimetableStop
-    api?: { route: Route; stop: Stop; seq: number }
+    api?: { route: Route; stop: Stop; seq: number; otherSequences?: number[] }
+}
+
+export function visitSequences(api: NonNullable<VariantEntry['api']>) {
+    return [api.seq, ...(api.otherSequences ?? [])]
 }
 
 function normalize(value: string) {
@@ -41,15 +45,13 @@ export function variantEntries(
             matches.length && (matches.length === 1 || matches[1].meters - matches[0].meters > 10)
                 ? matches[0].stop
                 : null
-        const repeated =
-            match && family.some((r) => r.stops.filter((s) => s.id === match.id).length > 1)
-        const candidates =
-            match && !repeated
-                ? family.flatMap((route) => {
-                      const visits = route.stops.filter((s) => s.id === match.id)
-                      return visits.length === 1 ? [{ route, stop: match, seq: visits[0].seq }] : []
-                  })
-                : []
+        const candidates = match
+            ? family.flatMap((route) =>
+                  route.stops
+                      .filter((visit) => visit.id === match.id)
+                      .map(({ seq }) => ({ route, stop: match, seq })),
+              )
+            : []
         return { stop, candidates }
     })
     return mapped.map(({ stop, candidates }, index) => {
@@ -57,6 +59,31 @@ export function variantEntries(
         const before = mapped.slice(0, index).findLast((e) => e.candidates.length === 1)
             ?.candidates[0]
         const after = mapped.slice(index + 1).find((e) => e.candidates.length === 1)?.candidates[0]
+        // Citybus can publish several sequences for one timetable stop (720 at
+        // Statue Square). Require direction evidence on both sides. Predictions
+        // can use either sequence, so keep each visit separately selectable.
+        if (new Set(candidates.map((visit) => visit.route.id)).size < candidates.length) {
+            if (
+                !before ||
+                !after ||
+                before.route.id !== after.route.id ||
+                mapped.some(
+                    (entry, i) =>
+                        i !== index && entry.candidates[0]?.stop.id === candidates[0].stop.id,
+                )
+            )
+                return { stop }
+            const visits = candidates.filter((visit) => visit.route.id === before.route.id)
+            const ordered = visits.find((visit) => before.seq < visit.seq && visit.seq < after.seq)
+            if (!ordered || visits.length < 2) return { stop }
+            return {
+                stop,
+                api: {
+                    ...ordered,
+                    otherSequences: visits.filter((v) => v !== ordered).map((v) => v.seq),
+                },
+            }
+        }
         if (candidates.length > 1) {
             // Shared termini need ordered evidence from a neighbouring unique
             // visit, never a guess from TD's route bound or the selected direction.

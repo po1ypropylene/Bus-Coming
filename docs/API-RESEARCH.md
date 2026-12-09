@@ -92,4 +92,6 @@ Preserve `routeId`; `routeNo` alone is ambiguous. Stop array order is the sequen
 
 Use [TD joint membership and matching](JOINT-ROUTES.md) before combining operators. The [headway dataset](https://data.gov.hk/en-data/dataset/hk-td-tis_11-pt-headway-en) supplies static Citybus patterns, calendars and origin departures. Import the English GTFS ZIP and Traditional Chinese route/stop tables in the worker. Respect holiday exceptions, service-day times beyond 24:00 and exclusive frequency end times.
 
+On 9 December 2026 Citybus listed Statue Square (001033) at outbound 720 sequences 14 and 16, and outbound 788 sequence 10. The 720 ETA feed returned sequence 14. When a timetable lists a stop once and neighbouring visits establish the direction, show each repeated Citybus sequence separately for arrivals and saving. Use operator sequence order, or the selected bookmark when reopening it.
+
 Map TD stops to unambiguous operator visits using ordered route evidence. Keep unmatched stops visible without ETA or save actions. Use the operator ID, direction and original sequence for every matched visit. The dated 720, 2X and 102 fixtures cover multiple patterns, a single pattern and a joint itinerary. A shared stop has no public timetable-to-live trip key.

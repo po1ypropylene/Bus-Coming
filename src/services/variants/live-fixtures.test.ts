@@ -69,3 +69,27 @@ it('keeps real 102 combined itineraries even where TD publishes a short-working 
         ),
     ).toHaveLength(2)
 })
+
+it('retains both Citybus Statue Square sequences across the three outbound 720 patterns', () => {
+    const catalog = captured.catalog as VariantCatalog
+    const routes = structuredClone(captured.operator.routes) as Route[]
+    const stops = captured.operator.stops as Record<string, Stop>
+    const outbound = routes.find((route) => route.bound === 'O')!
+    // The 9 December 2026 operator list adds a visit before Admiralty.
+    outbound.stops.splice(13, 0, { id: 'CTB:001033', seq: 14 })
+    outbound.stops.forEach((visit, index) => {
+        visit.seq = index + 1
+    })
+    const options = routeVariantOptions(outbound, routes, stops, catalog)
+    expect(options).toHaveLength(3)
+    for (const { variant, entries } of options) {
+        const visit = entries.find((entry) => entry.stop.id === '21')?.api
+        const viaAdmiralty = variant.id.startsWith('TD:1776:')
+        expect(visit).toMatchObject({
+            route: outbound,
+            stop: { id: 'CTB:001033', name: { en: 'Statue Square, Connaught Road Central' } },
+            seq: viaAdmiralty ? 16 : 14,
+            otherSequences: [viaAdmiralty ? 14 : 16],
+        })
+    }
+})

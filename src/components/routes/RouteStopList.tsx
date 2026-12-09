@@ -2,12 +2,13 @@ import { useLayoutEffect, useRef } from 'react'
 import { Bookmark as BookmarkIcon, ChevronRight } from 'lucide-react'
 import { useApp } from '../../app/AppContext'
 import { StopArrivals } from '../arrivals/ArrivalPanel'
-import type { Route, Stop } from '../../types/transit'
+import type { Stop } from '../../types/transit'
+import { visitSequences, type VariantEntry } from '../../services/variants/matching'
 
 export interface DisplayStop {
     key: string
     stop: Stop
-    api?: { route: Route; stop: Stop; seq: number }
+    api?: VariantEntry['api']
 }
 
 export function RouteStopList({
@@ -17,8 +18,7 @@ export function RouteStopList({
     entries: DisplayStop[]
     stops: Record<string, Stop>
 }) {
-    const { etaAnchorRef, selectedStop, setSelectedStop, user, stopName, bookmark, lang, tc, t } =
-        useApp()
+    const { etaAnchorRef, selectedStop, setSelectedStop, stopName, lang, tc, t } = useApp()
     const expandedRow = useRef<HTMLElement>(null)
     useLayoutEffect(() => {
         const anchor = etaAnchorRef.current
@@ -49,15 +49,14 @@ export function RouteStopList({
         <div className="stop-list">
             {entries.map(({ key, stop, api }, index) => {
                 const name = api ? stopName(api.route, api.stop, api.seq) : stop.name
-                const expanded = selectedStop === key
-                const saved =
-                    api &&
-                    user.bookmarks.some(
-                        (b) =>
-                            b.routeId === api.route.id &&
-                            b.stopId === api.stop.id &&
-                            b.seq === api.seq,
-                    )
+                const sequences = api ? visitSequences(api).sort((a, b) => a - b) : []
+                const selected = sequences.find((seq) => `${stop.id}:${seq}` === selectedStop)
+                const expanded = selectedStop === key || selected !== undefined
+                const displayed =
+                    selected === undefined
+                        ? sequences
+                        : [selected, ...sequences.filter((seq) => seq !== selected)]
+                const openKey = sequences.length > 1 ? `${stop.id}:${sequences[0]}` : key
                 return (
                     <article
                         ref={expanded ? expandedRow : undefined}
@@ -66,7 +65,7 @@ export function RouteStopList({
                     >
                         <button
                             className="stop-main"
-                            onClick={() => setSelectedStop(expanded ? null : key)}
+                            onClick={() => setSelectedStop(expanded ? null : openKey)}
                             aria-expanded={expanded}
                         >
                             <span className="stop-sequence">{index + 1}</span>
@@ -79,27 +78,14 @@ export function RouteStopList({
                         {expanded && (
                             <div className="stop-expanded">
                                 {api ? (
-                                    <>
-                                        <StopArrivals
-                                            key={`${api.route.id}:${key}:${lang}`}
-                                            route={api.route}
-                                            knownStops={stops}
-                                            stop={api.stop}
-                                            seq={api.seq}
-                                            lang={lang}
-                                            t={t}
+                                    displayed.map((seq) => (
+                                        <VisitPanel
+                                            key={`${api.route.id}:${seq}:${lang}`}
+                                            api={api}
+                                            seq={seq}
+                                            stops={stops}
                                         />
-                                        <button
-                                            className="text-button full"
-                                            onClick={() => bookmark(api.route, api.stop, api.seq)}
-                                        >
-                                            <BookmarkIcon
-                                                size={17}
-                                                fill={saved ? 'currentColor' : 'none'}
-                                            />
-                                            {saved ? t.savedStop : t.save}
-                                        </button>
-                                    </>
+                                    ))
                                 ) : (
                                     <p className="banner">{t.variantStopUnavailable}</p>
                                 )}
@@ -108,6 +94,43 @@ export function RouteStopList({
                     </article>
                 )
             })}
+        </div>
+    )
+}
+
+function VisitPanel({
+    api,
+    seq,
+    stops,
+}: {
+    api: NonNullable<DisplayStop['api']>
+    seq: number
+    stops: Record<string, Stop>
+}) {
+    const { user, bookmark, lang, t } = useApp()
+    const { route, stop, otherSequences } = api
+    const saved = user.bookmarks.some(
+        (b) => b.routeId === route.id && b.stopId === stop.id && b.seq === seq,
+    )
+    return (
+        <div className="stop-visit">
+            {otherSequences && (
+                <strong>
+                    {t.citybusSequence} {seq}
+                </strong>
+            )}
+            <StopArrivals
+                route={route}
+                knownStops={stops}
+                stop={stop}
+                seq={seq}
+                lang={lang}
+                t={t}
+            />
+            <button className="text-button full" onClick={() => bookmark(route, stop, seq)}>
+                <BookmarkIcon size={17} fill={saved ? 'currentColor' : 'none'} />
+                {saved ? t.savedStop : t.save}
+            </button>
         </div>
     )
 }

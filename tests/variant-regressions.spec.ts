@@ -18,8 +18,7 @@ for (const number of ['2X', '102']) {
             const partner = routes.find((r) => r.provider === 'KMB' && r.bound === bound)
             const pairs = partner ? matchJointStops(route, partner, stops) : []
             const link = pairs[0]?.a ?? route.stops[0]
-            const expectedCount =
-                route.stops.length + (partner ? partner.stops.length - pairs.length : 0)
+            const expectedStops = (partner ?? route).stops.map(({ id }) => stops[id].name.en)
             await context.route('https://portal.csdi.gov.hk/**', (req) => req.abort())
             await context.route('**/eta/**', (req) => {
                 const url = req.request().url()
@@ -118,16 +117,11 @@ for (const number of ['2X', '102']) {
             await page.goto('/')
             await page.locator('.bookmark-route').click()
             await expect(page.locator('.route-heading h1')).toHaveText(`To ${route.destination.en}`)
-            await expect(page.locator('.stop-main')).toHaveCount(expectedCount)
+            await expect(page.locator('.stop-main')).toHaveCount(expectedStops.length)
             await expect(page.locator('.variant-picker')).toHaveCount(0)
             await expect(page.locator('.variant-name')).toHaveCount(0)
-            const shown = await page.locator('.stop-main strong').allTextContents()
-            for (const { id } of route.stops) expect(shown).toContain(stops[id].name.en)
+            await expect(page.locator('.stop-main strong')).toHaveText(expectedStops)
             if (partner) {
-                for (const { id } of partner.stops.filter(
-                    (s) => !pairs.some((p) => p.b.id === s.id),
-                ))
-                    expect(shown).toContain(stops[id].name.en)
                 await expect(page.locator('.arrival-time')).toHaveCount(2)
                 await expect(page.locator('.route-heading .eyebrow')).toContainText('Joint route')
             } else await expect(page.locator('.arrival-time')).toHaveCount(1)

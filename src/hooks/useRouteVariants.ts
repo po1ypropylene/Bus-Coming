@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { defaultVariant, nextDeparture } from '../services/variants/schedule'
-import { routeVariantOptions } from '../services/variants/matching'
+import { routeVariantOptions, visitSequences } from '../services/variants/matching'
 import type { VariantCatalog } from '../services/variants/types'
 import type { Route, Stop } from '../types/transit'
 
@@ -31,7 +31,11 @@ export function useRouteVariants(
     )
     const eligible = options.filter(
         ({ entries }) =>
-            !anchor || entries.some((e) => e.api && `${e.api.stop.id}:${e.api.seq}` === anchor),
+            !anchor ||
+            entries.some(
+                ({ api }) =>
+                    api && visitSequences(api).some((seq) => `${api.stop.id}:${seq}` === anchor),
+            ),
     )
     const automatic = catalog
         ? defaultVariant(

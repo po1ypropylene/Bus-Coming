@@ -14,9 +14,9 @@ On iPhone, open the app in Safari and choose **Share → Add to Home Screen**.
 
 Keep favourite stops together, check upcoming arrivals and browse route stops in light or dark appearance.
 
-|                                                Other routes at this stop · Light                                                |                                                     Saved stops · Dark                                                     |
-| :-----------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/images/iphone17-saved-light.png" width="260" alt="Other departures at Fu Shing Court, partway along route 8P" /> | <img src="docs/images/iphone17-saved-dark.png" width="260" alt="Saved stops with arrival countdowns in dark appearance" /> |
+|                                             Other routes at this stop · Light                                             |                                                     Saved stops · Dark                                                     |
+| :-----------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/images/iphone17-saved-light.png" width="260" alt="Next arrivals for other routes serving the same stop" /> | <img src="docs/images/iphone17-saved-dark.png" width="260" alt="Saved stops with arrival countdowns in dark appearance" /> |
 
 |                                                      Route variants and stops                                                      |                                                   Joint operator routes                                                    |
 | :--------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: |
@@ -26,7 +26,7 @@ Keep favourite stops together, check upcoming arrivals and browse route stops in
 | :------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/images/iphone17-compact-light.png" width="260" alt="Frosted route bar above the stop list in light appearance" /> | <img src="docs/images/iphone17-compact-dark.png" width="260" alt="Frosted route bar above the stop list in dark appearance" /> |
 
-At a stop such as Fu Shing Court on route 8P, open **Other routes at this stop** to compare next arrivals, sort by route or destination, and tap a row to switch routes. The route number, destination and back button stay visible as you scroll through stops.
+Open **Other routes at this stop** to compare upcoming arrivals. Sort by route or destination, then tap a row to switch routes. The route number, destination and back button stay visible as you scroll through stops.
 
 Screenshots use recorded example data in desktop Safari with a simulated iPhone frame.
 

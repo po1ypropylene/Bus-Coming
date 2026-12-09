@@ -24,7 +24,7 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 
 Opening a bookmark expands the saved visit and aligns its ETA with the card. Tapping the selected Saved tab, using the route back button or swiping right from the left edge returns to the prior list position and selected group.
 
-Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. Paired joint journeys follow KMB’s stop list.
+Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. When Citybus lists multiple sequences for a single timetable stop and surrounding stops establish the direction, the expanded stop shows separate arrivals and save buttons for each sequence. Paired joint journeys follow KMB’s stop list.
 
 ## Arrival correctness and presentation
 
@@ -85,6 +85,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.9.1 passed the production build, formatting, lint, 162 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 26 targeted browser cases and the offline and update checks. Live Citybus data confirmed the repeated 720 visit and sequence 14 predictions. Browser tests used fixtures for separate arrivals, saving and reopening. Physical iPhone testing remains outstanding.
 
 Version 1.9.0 passed the production build, formatting, lint, 161 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 18 targeted browser cases and the production offline smoke check. Fixtures covered switching joint stop names, reopening existing bookmarks, combined arrivals and direction changes. Physical iPhone and live operator checks remain outstanding.
 

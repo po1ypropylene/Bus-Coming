@@ -61,7 +61,7 @@ export function variantEntries(
         const after = mapped.slice(index + 1).find((e) => e.candidates.length === 1)?.candidates[0]
         // Citybus can publish several sequences for one timetable stop (720 at
         // Statue Square). Require direction evidence on both sides. Predictions
-        // can use either sequence, so keep each visit separately selectable.
+        // can use either sequence for the same timetable stop.
         if (new Set(candidates.map((visit) => visit.route.id)).size < candidates.length) {
             if (
                 !before ||

@@ -5,10 +5,11 @@ export function otherVisits(
     byRoute: ReadonlyMap<string, Route>,
     currentId: string,
     currentSeq: number,
+    combineVisits = false,
 ) {
     return links.flatMap(({ routeId, seq }) => {
         const route = byRoute.get(routeId)
-        if (!route || (routeId === currentId && seq === currentSeq)) return []
+        if (!route || (routeId === currentId && (combineVisits || seq === currentSeq))) return []
         return [{ route, seq }]
     })
 }

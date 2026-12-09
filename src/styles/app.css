@@ -932,10 +932,6 @@ h1 {
     padding: 0 18px 9px 62px;
 }
 
-.stop-visit + .stop-visit {
-    margin-top: 1rem;
-}
-
 .arrival-panel {
     position: relative;
     padding: 4px 12px 8px;

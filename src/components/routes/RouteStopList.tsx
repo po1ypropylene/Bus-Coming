@@ -49,14 +49,9 @@ export function RouteStopList({
         <div className="stop-list">
             {entries.map(({ key, stop, api }, index) => {
                 const name = api ? stopName(api.route, api.stop, api.seq) : stop.name
-                const sequences = api ? visitSequences(api).sort((a, b) => a - b) : []
+                const sequences = api ? visitSequences(api) : []
                 const selected = sequences.find((seq) => `${stop.id}:${seq}` === selectedStop)
                 const expanded = selectedStop === key || selected !== undefined
-                const displayed =
-                    selected === undefined
-                        ? sequences
-                        : [selected, ...sequences.filter((seq) => seq !== selected)]
-                const openKey = sequences.length > 1 ? `${stop.id}:${sequences[0]}` : key
                 return (
                     <article
                         ref={expanded ? expandedRow : undefined}
@@ -65,7 +60,7 @@ export function RouteStopList({
                     >
                         <button
                             className="stop-main"
-                            onClick={() => setSelectedStop(expanded ? null : openKey)}
+                            onClick={() => setSelectedStop(expanded ? null : key)}
                             aria-expanded={expanded}
                         >
                             <span className="stop-sequence">{index + 1}</span>
@@ -78,14 +73,12 @@ export function RouteStopList({
                         {expanded && (
                             <div className="stop-expanded">
                                 {api ? (
-                                    displayed.map((seq) => (
-                                        <VisitPanel
-                                            key={`${api.route.id}:${seq}:${lang}`}
-                                            api={api}
-                                            seq={seq}
-                                            stops={stops}
-                                        />
-                                    ))
+                                    <VisitPanel
+                                        key={`${api.route.id}:${lang}`}
+                                        api={api}
+                                        seq={selected ?? api.seq}
+                                        stops={stops}
+                                    />
                                 ) : (
                                     <p className="banner">{t.variantStopUnavailable}</p>
                                 )}
@@ -107,30 +100,34 @@ function VisitPanel({
     seq: number
     stops: Record<string, Stop>
 }) {
-    const { user, bookmark, lang, t } = useApp()
+    const { user, bookmark, setSaveItem, lang, t } = useApp()
     const { route, stop, otherSequences } = api
-    const saved = user.bookmarks.some(
-        (b) => b.routeId === route.id && b.stopId === stop.id && b.seq === seq,
-    )
+    const sequences = visitSequences(api)
+    const saved =
+        user.bookmarks.find(
+            (b) => b.routeId === route.id && b.stopId === stop.id && b.seq === seq,
+        ) ??
+        user.bookmarks.find(
+            (b) => b.routeId === route.id && b.stopId === stop.id && sequences.includes(b.seq),
+        )
     return (
-        <div className="stop-visit">
-            {otherSequences && (
-                <strong>
-                    {t.citybusSequence} {seq}
-                </strong>
-            )}
+        <>
             <StopArrivals
                 route={route}
                 knownStops={stops}
+                combineVisits={!!otherSequences}
                 stop={stop}
                 seq={seq}
                 lang={lang}
                 t={t}
             />
-            <button className="text-button full" onClick={() => bookmark(route, stop, seq)}>
+            <button
+                className="text-button full"
+                onClick={() => (saved ? setSaveItem(saved) : bookmark(route, stop, seq))}
+            >
                 <BookmarkIcon size={17} fill={saved ? 'currentColor' : 'none'} />
                 {saved ? t.savedStop : t.save}
             </button>
-        </div>
+        </>
     )
 }

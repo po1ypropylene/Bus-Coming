@@ -37,6 +37,23 @@ async function prepare(
                         eta: '2026-10-20T08:00:00+08:00',
                         dest_en: 'Wing Wo Street',
                     },
+                    ...(patterns === 'repeated'
+                        ? [
+                              {
+                                  dir: 'O',
+                                  seq: 4,
+                                  eta: '2026-10-20T07:58:00+08:00',
+                                  dest_en: 'Central',
+                              },
+                              {
+                                  dir: 'O',
+                                  seq: 4,
+                                  eta: '2026-10-20T08:00:00+08:00',
+                                  dest_en: 'Wing Wo Street',
+                              },
+                              { dir: 'O', seq: 3, eta: '2026-10-20T07:57:00+08:00' },
+                          ]
+                        : []),
                     { co: 'CTB', route: '720', dir: 'I', seq: 2, eta: '2026-10-20T07:56:00+08:00' },
                 ],
             },
@@ -44,7 +61,7 @@ async function prepare(
     )
     await page.addInitScript(
         ({ route, stops, catalog, anchor }) => {
-            const stop = stops['CTB:000004']
+            const stop = stops[route.stops.find((visit) => visit.seq === 4)!.id]
             localStorage.setItem(
                 'bus-coming-user-v1',
                 JSON.stringify({
@@ -258,27 +275,26 @@ for (const patterns of ['none', 'single', 'duplicate'] as const) {
     })
 }
 
-test('keeps repeated Citybus predictions and bookmarks on their exact sequences', async ({
+test('shows one ordinary stop with chronological arrivals across Citybus sequences', async ({
     page,
 }) => {
     await prepare(page, false, 'repeated')
     await open720(page)
     await page.locator('.stop-main').filter({ hasText: 'Shared stop' }).click()
-    const first = page.locator('.stop-visit').filter({ hasText: 'Citybus stop sequence 2' })
-    const second = page.locator('.stop-visit').filter({ hasText: 'Citybus stop sequence 4' })
-    await expect(first.locator('.arrival-clock')).toHaveText('08:00')
-    await second.locator('.arrival-panel').scrollIntoViewIfNeeded()
-    await expect(second.locator('.arrival-times')).toHaveAttribute('aria-busy', 'false')
-    await expect(second.locator('.arrival-clock')).toHaveCount(0)
-    await second.getByRole('button', { name: 'Save stop', exact: true }).click()
+    await expect(page.locator('.arrival-panel')).toHaveCount(1)
+    await expect(page.locator('.stop-expanded')).not.toContainText(/Citybus stop sequence|城巴站序/)
+    await expect(page.locator('.arrival-clock')).toHaveText(['07:58', '08:00'])
+    await page.getByRole('button', { name: 'Save stop', exact: true }).click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
-    expect(
-        await page.evaluate(
-            () => JSON.parse(localStorage.getItem('bus-coming-user-v1')!).bookmarks[0].seq,
-        ),
-    ).toBe(4)
     await navigateTab(page, 'Saved')
+    await expect(page.locator('.arrival-clock')).toHaveText(['07:58', '08:00'])
+})
+
+test('reopens an existing bookmark for the alternate Citybus sequence', async ({ page }) => {
+    await prepare(page, true, 'repeated')
+    await expect(page.locator('.arrival-clock')).toHaveText(['07:58', '08:00'])
     await page.locator('.bookmark-route').click()
     await expect(page.locator('.variant-name')).toHaveText('Morning · Wing Wo Street')
-    await expect(page.locator('.stop-visit').first()).toContainText('Citybus stop sequence 4')
+    await expect(page.locator('.arrival-clock')).toHaveText(['07:58', '08:00'])
+    await expect(page.getByRole('button', { name: 'Stop saved', exact: true })).toHaveCount(1)
 })

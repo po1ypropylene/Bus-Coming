@@ -76,11 +76,13 @@ export function selectCitybusArrivals(
     rows: Record<string, unknown>[],
     route: Route,
     stopCode: string,
-    seq: number,
+    sequence: number | number[],
     lang: 'en' | 'tc',
 ): Arrival[] {
+    const sequences = typeof sequence === 'number' ? [sequence] : sequence
     const visits = route.stops.filter((stop) => stop.id === `CTB:${stopCode}`)
-    const uniqueVisit = visits.length === 1 && visits[0].seq === seq
+    const uniqueVisit = visits.length === 1 && visits[0].seq === sequences[0]
+    const seen = new Map<string, number>()
     return rows
         .filter(
             (row) =>
@@ -88,8 +90,17 @@ export function selectCitybusArrivals(
                 (row.co == null || row.co === 'CTB') &&
                 (row.route == null || row.route === route.number) &&
                 (row.stop == null || row.stop === stopCode) &&
-                (uniqueVisit || Number(row.seq) === seq),
+                (uniqueVisit || sequences.includes(Number(row.seq))),
         )
+        .filter((row) => {
+            if (sequences.length === 1) return true
+            // Suppress the same prediction echoed under another sequence.
+            const key = JSON.stringify([row.eta, row.dest_en, row.dest_tc, row.rmk_en, row.rmk_tc])
+            const previous = seen.get(key)
+            if (previous !== undefined && previous !== Number(row.seq)) return false
+            seen.set(key, Number(row.seq))
+            return true
+        })
         .map((row) => ({
             time: row.eta ? hkTime(String(row.eta)) : null,
             remark: String(row[`rmk_${lang}`] || ''),

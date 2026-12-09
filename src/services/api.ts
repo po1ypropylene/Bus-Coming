@@ -12,6 +12,7 @@ export const BASE = {
 
 export interface ArrivalRequestOptions {
     forceRefresh?: boolean
+    combineVisits?: boolean
 }
 
 const inflight = new Map<string, Promise<ArrivalResult>>()
@@ -24,7 +25,11 @@ export function getArrivals(
     lang: Lang,
     options?: ArrivalRequestOptions,
 ): Promise<ArrivalResult> {
-    const key = `${route.id}:${stop.id}:${seq}:${lang}`
+    const sequences =
+        options?.combineVisits && route.provider === 'CTB'
+            ? route.stops.filter((visit) => visit.id === stop.id).map((visit) => visit.seq)
+            : [seq]
+    const key = `${route.id}:${stop.id}:${sequences.join(',')}:${lang}`
     // Share an active refresh even if an older completed response is still cached.
     if (inflight.has(key)) return inflight.get(key)!
     const cached = recent.get(key)
@@ -49,7 +54,7 @@ export function getArrivals(
                       remark: a.routeVariantName || data.message || '',
                   }))
                 : route.provider === 'CTB'
-                  ? selectCitybusArrivals(data.data ?? [], route, stop.code, seq, lang)
+                  ? selectCitybusArrivals(data.data ?? [], route, stop.code, sequences, lang)
                   : selectArrivals(data.data ?? [], route, seq, lang)
         if (!arrivals.length && data.message) arrivals.push({ time: null, remark: data.message })
         const result = { arrivals, fetchedAt: Date.now() }

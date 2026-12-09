@@ -11,9 +11,10 @@ export function useArrivals(
     seq: number,
     lang: Lang,
     stops: Record<string, Stop>,
+    combineVisits = false,
 ) {
     const panelRef = useRef<HTMLDivElement>(null)
-    const key = `${route.id}:${stop.id}:${seq}:${lang}`
+    const key = `${route.id}:${stop.id}:${seq}:${lang}:${combineVisits}`
     const [state, setState] = useState<{
         key: string
         result: ArrivalResult | null
@@ -48,6 +49,7 @@ export function useArrivals(
             try {
                 const result = await getJointArrivals(route, stop, seq, lang, stops, {
                     forceRefresh,
+                    combineVisits,
                 })
                 // Recheck a partly filled panel sooner; empty service and failures
                 // keep the normal cadence rather than repeatedly chasing unavailable buses.
@@ -95,7 +97,7 @@ export function useArrivals(
             window.removeEventListener('focus', resume)
             window.removeEventListener('online', resume)
         }
-    }, [route, stop, seq, lang, stops, key])
+    }, [route, stop, seq, lang, stops, key, combineVisits])
     const result = state.key === key ? state.result : null
     const failed = state.key === key && state.failed
     const fetching = state.key === key && state.fetching

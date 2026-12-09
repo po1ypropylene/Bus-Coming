@@ -24,7 +24,7 @@ deployment, and [API research](API-RESEARCH.md) for operator contracts and dated
 
 Opening a bookmark expands the saved visit and aligns its ETA with the card. Tapping the selected Saved tab, using the route back button or swiping right from the left edge returns to the prior list position and selected group.
 
-Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. When Citybus lists multiple sequences for a single timetable stop and surrounding stops establish the direction, the expanded stop shows separate arrivals and save buttons for each sequence. Paired joint journeys follow KMB’s stop list.
+Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. When Citybus lists multiple sequences for a single timetable stop and surrounding stops establish the direction, the stop has one arrival list and one save button. Saved visits use the same combined predictions. Paired joint journeys follow KMB’s stop list.
 
 ## Arrival correctness and presentation
 
@@ -85,6 +85,8 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.9.3 passed the build, formatting, lint, 162 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 28 targeted browser cases and the offline and update checks. Fixtures covered combined Citybus predictions, duplicate removal and reopening an alternate saved sequence. Physical iPhone and live ETA checks remain unverified for this change.
 
 Version 1.9.2 passed clean installs, build, lint, formatting, 162 unit tests, toolchain and publisher checks. Chromium and simulated mobile WebKit passed 21 targeted browser cases plus offline and update checks. Lighthouse ran only in Chromium. npm reported zero vulnerabilities.
 

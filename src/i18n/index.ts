@@ -9,7 +9,6 @@ export const strings = {
         variantNext: 'Next scheduled departure from origin (Hong Kong time)',
         variantScheduleHint:
             'Selection uses scheduled departures from the origin. Live arrivals at shared stops may include other variants. All variants remain selectable.',
-        citybusSequence: 'Citybus stop sequence',
         variantStopUnavailable:
             'Live arrivals and saving are unavailable for this visit. You can still view its timetable stop information.',
         variantLoading: 'Loading route variants. The operator stop list remains available.',
@@ -183,7 +182,6 @@ export const strings = {
         variantNext: '下班預定由起點開出時間（香港時間）',
         variantScheduleHint:
             '按起點的預定開出時間選擇路線。共用巴士站的實時到站時間可能包括其他路線班次。你仍可手動選擇所有班次。',
-        citybusSequence: '城巴站序',
         variantStopUnavailable:
             '此停站暫無法提供實時到站時間或儲存功能，你仍可查看時間表的車站資料。',
         variantLoading: '正在載入路線班次，營辦商站序仍可使用。',

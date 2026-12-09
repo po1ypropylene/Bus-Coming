@@ -1,5 +1,7 @@
 import { GlassButton } from '@zakisheriff/liquid-glass'
 import { NextDepartures } from './NextDepartures'
+import { oppositeRoute } from '../../utils/routeDirection'
+import { routeVariantOptions } from '../../services/variants/matching'
 import { otherVisits } from '../../utils/otherVisits'
 import { arrivalAge, arrivalCountdown } from '../../utils/arrivals'
 import { useId, useMemo, useState } from 'react'
@@ -16,23 +18,49 @@ interface PanelProps {
     seq: number
     lang: Lang
     t: Copy
+    combineVisits?: boolean
     knownStops?: Record<string, Stop>
 }
 
 export function StopArrivals(props: PanelProps) {
-    const { snapshots, byRoute, tables, setTable } = useApp()
+    const { snapshots, byRoute, tables, setTable, stops, variantCatalog, jointCatalog } = useApp()
     const { route, stop, seq, t } = props
+    // Saved cards have an operator visit but no selected timetable pattern.
+    const combineVisits = useMemo(() => {
+        if (props.combineVisits !== undefined) return props.combineVisits
+        if (
+            route.provider !== 'CTB' ||
+            !variantCatalog ||
+            route.stops.filter((visit) => visit.id === stop.id).length < 2
+        )
+            return false
+        const reverse = oppositeRoute(route, byRoute.values())
+        const options = routeVariantOptions(
+            route,
+            reverse ? [route, reverse] : [route],
+            stops,
+            variantCatalog,
+            jointCatalog?.numbers,
+        )
+        return options.some(({ entries }) =>
+            entries.some(
+                ({ api }) =>
+                    api?.route.id === route.id && api.stop.id === stop.id && !!api.otherSequences,
+            ),
+        )
+    }, [props.combineVisits, route, stop.id, byRoute, stops, variantCatalog, jointCatalog])
     const table = route.id + ':' + stop.id + ':' + seq
     const expanded = tables[table] !== undefined
     const snapshot = snapshots.find((item) => item.provider === stop.provider)
     const visits = useMemo(
-        () => otherVisits(snapshot?.stopRoutes[stop.id] ?? [], byRoute, route.id, seq),
-        [snapshot, stop.id, byRoute, route.id, seq],
+        () =>
+            otherVisits(snapshot?.stopRoutes[stop.id] ?? [], byRoute, route.id, seq, combineVisits),
+        [snapshot, stop.id, byRoute, route.id, seq, combineVisits],
     )
     const Chevron = expanded ? ChevronUp : ChevronDown
     return (
         <>
-            <ArrivalPanel {...props} />
+            <ArrivalPanel {...props} combineVisits={combineVisits} />
             {(!snapshot || visits.length > 0) && (
                 <GlassButton
                     type="button"
@@ -51,14 +79,14 @@ export function StopArrivals(props: PanelProps) {
     )
 }
 
-function ArrivalPanel({ route, stop, seq, lang, t, knownStops }: PanelProps) {
+function ArrivalPanel({ route, stop, seq, lang, t, knownStops, combineVisits }: PanelProps) {
     const { stops } = useApp()
     const availableStops = useMemo(
         () => (knownStops ? { ...stops, ...knownStops } : stops),
         [stops, knownStops],
     )
     const { panelRef, result, failed, loading, fetching, online, now, stale, arrivals, refresh } =
-        useArrivals(route, stop, seq, lang, availableStops)
+        useArrivals(route, stop, seq, lang, availableStops, combineVisits)
     const destinationRegionId = useId()
     const [destinationVisibility, setDestinationVisibility] = useState<boolean | null>(null)
     const departures = arrivals.filter((a) => a.time !== null)

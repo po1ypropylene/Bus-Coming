@@ -2,13 +2,15 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import type { Estimate } from './useNextDepartures'
 import type { Lang, Route, Tab } from '../types/transit'
 
+export type TableSort =
+    'route' | 'routeDesc' | 'destination' | 'destinationDesc' | 'fare' | 'fareDesc'
 interface Page {
     depth: number
     tab: Tab
     route: Route | null
     stop: string | null
     variant: string | null
-    tables: Record<string, boolean>
+    tables: Record<string, TableSort>
     previousRoute: string | null
 }
 
@@ -141,7 +143,7 @@ export function useRouteNavigation() {
             setPage((current) => ({ ...current, stop, tables: {} }))
         },
         tables: page.tables,
-        setTable: (id: string, byDestination: boolean | undefined) => {
+        setTable: (id: string, byDestination: TableSort | undefined) => {
             if (byDestination === undefined && returnRow?.table === id) setReturnRow(null)
             setPage((current) => {
                 const tables = { ...current.tables }

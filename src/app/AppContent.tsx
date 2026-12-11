@@ -104,10 +104,14 @@ export function AppContent() {
                     groups={groups}
                     t={t}
                     onClose={() => setSaveItem(null)}
-                    onSave={(group) => {
+                    onSave={(group, showFare) => {
                         updateUser({
                             ...user,
-                            bookmarks: saveBookmark(user.bookmarks, { ...saveItem, group }),
+                            bookmarks: saveBookmark(user.bookmarks, {
+                                ...saveItem,
+                                group,
+                                showFare,
+                            }),
                         })
                         setSaveItem(null)
                         setNotice(t.savedStop)

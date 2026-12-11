@@ -40,6 +40,7 @@ export interface Snapshot {
 }
 
 export interface Bookmark {
+    showFare?: boolean
     id: string
     routeId: string
     stopId: string
@@ -50,6 +51,7 @@ export interface Bookmark {
 }
 
 export interface UserData {
+    showFares?: boolean
     version: 1
     language: Lang
     jointOperator?: 'KMB' | 'CTB'

@@ -1,6 +1,8 @@
+import { compareFare, formatFare, minimumFare, isTerminal } from '../../services/fares/catalog'
+import type { TableSort } from '../../hooks/useRouteNavigation'
 import { GlassButton } from '@zakisheriff/liquid-glass'
 import { useEffect, useMemo, useRef } from 'react'
-import { ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react'
 import { useApp } from '../../app/AppContext'
 import { useNextDepartures, visitKey, type Visit } from '../../hooks/useNextDepartures'
 import type { Stop } from '../../types/transit'
@@ -17,8 +19,10 @@ export function NextDepartures({
     visits: Visit[]
     stop: Stop
 }) {
-    const { lang, t, stops, tables, setTable, openRoute, returnRow } = useApp()
-    const byDestination = tables[table]
+    const { lang, t, stops, fares, tables, setTable, openRoute, returnRow } = useApp()
+    const sort = !fares && tables[table]?.startsWith('fare') ? 'route' : (tables[table] ?? 'route')
+    const fareSort = sort.startsWith('fare')
+    const descending = sort.endsWith('Desc')
     const anchor = returnRow?.table === table && returnRow.lang === lang ? returnRow : null
     const { tableRef, estimates, now, online } = useNextDepartures(
         visits,
@@ -37,6 +41,7 @@ export function NextDepartures({
             return [
                 {
                     ...visit,
+                    fare: fares?.get(visit.route, visit.seq) ?? null,
                     time: next.time,
                     provider: next.provider ?? visit.route.provider,
                     remark: next.remark,
@@ -46,8 +51,18 @@ export function NextDepartures({
                 },
             ]
         })
-        return sortDepartures(distinctDepartures(timed), lang, byDestination)
-    }, [visits, estimates, lang, byDestination])
+        const sorted = sortDepartures(
+            distinctDepartures(timed),
+            lang,
+            sort.startsWith('destination'),
+        )
+        if (fareSort)
+            return sorted.sort((a, b) =>
+                compareFare(minimumFare(a.fare), minimumFare(b.fare), descending),
+            )
+        return descending ? sorted.reverse() : sorted
+    }, [visits, estimates, lang, sort, fares, fareSort, descending])
+    const cheapest = Math.min(...rows.flatMap((row) => minimumFare(row.fare) ?? []))
     const loading = visits.some((visit) => !estimates.has(visitKey(visit)))
     // Restore the tapped row from the previous estimates while fresh requests run.
     const returningRow = useRef<HTMLTableRowElement>(null)
@@ -69,31 +84,59 @@ export function NextDepartures({
               : ''
     return (
         <>
-            <table className="other-routes" ref={tableRef} aria-label={t.otherRoutes}>
+            <table
+                className={fares ? 'other-routes with-fares' : 'other-routes'}
+                ref={tableRef}
+                aria-label={t.otherRoutes}
+            >
                 <thead>
                     <tr>
-                        {[false, true].map((destination) => {
-                            const selected = destination === byDestination
-                            const Icon = selected ? ArrowUp : ArrowUpDown
-                            return (
-                                <th
-                                    key={String(destination)}
-                                    scope="col"
-                                    aria-sort={selected ? 'ascending' : undefined}
-                                >
-                                    <GlassButton
-                                        type="button"
-                                        variant={selected ? 'tinted-filled' : 'glass'}
-                                        tint={selected ? 'var(--accent)' : undefined}
-                                        aria-pressed={selected}
-                                        onClick={() => setTable(table, destination)}
+                        {(['route', 'destination', ...(fares ? ['fare'] : [])] as const).map(
+                            (column) => {
+                                const selected = sort.startsWith(column)
+                                const Icon = selected
+                                    ? descending
+                                        ? ArrowDown
+                                        : ArrowUp
+                                    : ArrowUpDown
+                                return (
+                                    <th
+                                        key={column}
+                                        scope="col"
+                                        aria-sort={
+                                            selected
+                                                ? descending
+                                                    ? 'descending'
+                                                    : 'ascending'
+                                                : undefined
+                                        }
                                     >
-                                        {destination ? t.destination : t.routeColumn}
-                                        <Icon size={14} aria-hidden="true" />
-                                    </GlassButton>
-                                </th>
-                            )
-                        })}
+                                        <GlassButton
+                                            type="button"
+                                            variant={selected ? 'tinted-filled' : 'glass'}
+                                            tint={selected ? 'var(--accent)' : undefined}
+                                            aria-pressed={selected}
+                                            onClick={() =>
+                                                setTable(
+                                                    table,
+                                                    (column +
+                                                        (selected && !descending
+                                                            ? 'Desc'
+                                                            : '')) as TableSort,
+                                                )
+                                            }
+                                        >
+                                            {column === 'fare'
+                                                ? t.fare
+                                                : column === 'destination'
+                                                  ? t.destination
+                                                  : t.routeColumn}
+                                            <Icon size={14} aria-hidden="true" />
+                                        </GlassButton>
+                                    </th>
+                                )
+                            },
+                        )}
                         <th scope="col">{t.nextEta}</th>
                     </tr>
                 </thead>
@@ -126,12 +169,41 @@ export function NextDepartures({
                                         '·',
                                         t.stop,
                                         row.seq,
+                                        ...(fares
+                                            ? [
+                                                  isTerminal(row.route, row.seq)
+                                                      ? ''
+                                                      : t.fare + ' ' + formatFare(row.fare),
+                                                  t.nextEta,
+                                                  arrivalCountdown(row.time, now, t),
+                                                  row.time - now > 60000 ? t.min : '',
+                                              ]
+                                            : []),
                                     ].join(' ')}
                                 >
                                     <RouteBadge route={row.route} />
                                 </button>
                             </th>
-                            <td>{row.destination}</td>
+                            <td title={row.destination}>{row.destination}</td>
+                            {fares && (
+                                <td className="comparison-fare">
+                                    {!isTerminal(row.route, row.seq) && (
+                                        <>
+                                            {formatFare(row.fare)}
+                                            {fares.pattern(row.route).holiday && (
+                                                <small>{t.holidayFare}</small>
+                                            )}
+                                            {fareSort && typeof row.fare === 'number' && (
+                                                <small>
+                                                    {row.fare === cheapest
+                                                        ? t.cheapest
+                                                        : '+' + formatFare(row.fare - cheapest)}
+                                                </small>
+                                            )}
+                                        </>
+                                    )}
+                                </td>
+                            )}
                             <td>
                                 <strong>{arrivalCountdown(row.time, now, t)}</strong>
                                 {row.time - now > 60000 && ' ' + t.min}

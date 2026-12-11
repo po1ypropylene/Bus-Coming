@@ -1,3 +1,4 @@
+import { formatFare, type Fare } from '../../services/fares/catalog'
 import { GlassButton } from '@zakisheriff/liquid-glass'
 import { NextDepartures } from './NextDepartures'
 import { oppositeRoute } from '../../utils/routeDirection'
@@ -18,6 +19,8 @@ interface PanelProps {
     seq: number
     lang: Lang
     t: Copy
+    fareLine?: React.ReactNode
+    operatorFares?: Partial<Record<Route['provider'], Fare>>
     combineVisits?: boolean
     knownStops?: Record<string, Stop>
 }
@@ -61,12 +64,13 @@ export function StopArrivals(props: PanelProps) {
     return (
         <>
             <ArrivalPanel {...props} combineVisits={combineVisits} />
+            {props.fareLine}
             {(!snapshot || visits.length > 0) && (
                 <GlassButton
                     type="button"
                     className="other-routes-toggle"
                     aria-expanded={expanded}
-                    onClick={() => setTable(table, expanded ? undefined : false)}
+                    onClick={() => setTable(table, expanded ? undefined : 'route')}
                 >
                     {t.otherRoutes} <Chevron size={16} />
                 </GlassButton>
@@ -79,7 +83,16 @@ export function StopArrivals(props: PanelProps) {
     )
 }
 
-function ArrivalPanel({ route, stop, seq, lang, t, knownStops, combineVisits }: PanelProps) {
+function ArrivalPanel({
+    route,
+    stop,
+    seq,
+    lang,
+    t,
+    knownStops,
+    combineVisits,
+    operatorFares,
+}: PanelProps) {
     const { stops } = useApp()
     const availableStops = useMemo(
         () => (knownStops ? { ...stops, ...knownStops } : stops),
@@ -169,6 +182,11 @@ function ArrivalPanel({ route, stop, seq, lang, t, knownStops, combineVisits }: 
                                     </small>
                                 )}
                                 {a.provider && <small>{company(a.provider, lang === 'tc')}</small>}
+                                {a.provider && operatorFares?.[a.provider] != null && (
+                                    <small>
+                                        {t.fare} {formatFare(operatorFares[a.provider]!)}
+                                    </small>
+                                )}
                                 {a.remark && <small className="arrival-remark">{a.remark}</small>}
                             </div>
                         </div>

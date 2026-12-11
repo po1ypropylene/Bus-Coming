@@ -16,12 +16,13 @@ export function SaveDialog({
     groups: string[]
     t: Copy
     onClose: () => void
-    onSave: (group: string) => void
+    onSave: (group: string, showFare: boolean) => void
 }) {
     const dialog = useRef<HTMLDialogElement>(null)
     const id = useId()
     const pressedOutside = useRef(false)
-    const { stopName } = useApp()
+    const [showFare, setShowFare] = useState(item.showFare !== false)
+    const { stopName, fares } = useApp()
     const [group, setGroup] = useState(item.group)
     useEffect(() => {
         const element = dialog.current!
@@ -66,7 +67,7 @@ export function SaveDialog({
                 onSubmit={(event) => {
                     event.preventDefault()
                     close()
-                    onSave(group.trim())
+                    onSave(group.trim(), showFare)
                 }}
             >
                 <div className="sheet-handle" />
@@ -87,6 +88,16 @@ export function SaveDialog({
                         {stopName(item.route, item.stop, item.seq)[t === strings.tc ? 'tc' : 'en']}
                     </span>
                 </div>
+                {fares && (
+                    <label className="fare-toggle">
+                        <input
+                            type="checkbox"
+                            checked={showFare}
+                            onChange={(e) => setShowFare(e.target.checked)}
+                        />
+                        {t.showFare}
+                    </label>
+                )}
                 <label htmlFor={`${id}-group`}>{t.group}</label>
                 <input
                     ref={(element) => {

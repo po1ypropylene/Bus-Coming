@@ -103,3 +103,47 @@ For a longer stretch listed in both directions, the first inbound sequence can p
 Prefer a unique bilingual match within the existing 80 m search radius. On 25, 27 and 85A the TD pin for Braemar Hill Mansions lies closer to Oxford Court. For competing opposite platforms, a matching name and the exact missing sequence between two confirmed neighbours can resolve a single gap. See the [network audit](CITYBUS-STOP-AUDIT.md) for coverage and unresolved cases.
 
 Map TD stops to unambiguous operator visits using ordered route evidence. Keep unmatched stops visible without ETA or save actions. Use the operator ID, direction and original sequence for every matched visit. The dated 720, 2X and 102 fixtures cover multiple patterns, a single pattern and a joint itinerary. A shared stop has no public timetable-to-live trip key.
+
+## Adult boarding fares
+
+The fare snapshot uses the Transport Department’s [bus route and stop sequences](https://static.data.gov.hk/td/routes-fares-geojson/JSON_BUS.json)
+and [official section fares](https://static.data.gov.hk/td/routes-fares-xml/FARE_BUS.xml).
+Join by TD route ID, route sequence and boarding sequence, taking the price to the final stop.
+This represents the adult through fare. Short-trip rebates, concessions and interchange discounts
+are outside the displayed price. The Settings date comes from the fare XML generation timestamp.
+
+A selected Citybus timetable pattern uses its exact ordered TD stop IDs. For Saved, the operator
+stop list and same-stop comparisons, match the operator and route number, then align ordered stops
+using coordinates, names and neighbouring visits. KMB service variants favour exact complete
+matches. A Citybus direction can combine ordinary and circular services. The bundle preserves
+published alternatives as a range at a shared operator visit. The fare sort uses its lower price.
+Older Citybus lists can reuse fares when the only additions are repeat visits and the older list has a unique ordered alignment with the same termini. Other stop-list changes require a new match.
+
+NLB supplies regular and holiday fares for each operator route ID and stop directly through its
+[government open-data feed](https://data.gov.hk/en-data/dataset/nlb-bus-nlb-bus-service-v2).
+Sundays and [1823 public holidays](https://www.1823.gov.hk/common/ical/en.json) use its holiday table.
+
+### Network audit and reproduction
+
+The [coverage CSV](FARE-COVERAGE.csv) records each checked operator itinerary, TD Citybus path,
+missing boarding sequences and source gaps. The TD identity is route ID and route sequence.
+Totals count boarding visits before the terminus. Empty operator directions are listed separately.
+
+Using a fresh input directory for each edition, run:
+
+```sh
+python3 scripts/fetch-fare-inputs.py /tmp/bus-fares-YYYY-MM-DD
+python3 scripts/generate-fares.py /tmp/bus-fares-YYYY-MM-DD src/services/fares/snapshot.tsv docs/FARE-COVERAGE.csv
+python3 scripts/test_generate_fares.py
+```
+
+A separate comparison with the 8 December [TD timetable ZIP](https://static.data.gov.hk/td/pt-headway-en/gtfs.zip)
+matched all 856 distinct Citybus stop patterns. The 55 KMB/Long Win and 30 Citybus route
+numbers with stops but no same-operator record in the TD fare edition were also absent from
+the timetable under those operators. Counts are per operator and can include a shared number.
+
+The fetcher resumes completed files in that directory. The optional `--citybus-manifest URL`
+reuses the app’s checksum-verified operator snapshot for Citybus coordinates and names. Every
+route-stop list is still obtained from the operator. The 11 December collection used this option
+and the TD fare edition dated 8 December 2026. See the [implementation status](REQUIREMENTS-AND-STATUS.md#boarding-fares)
+for measured coverage and remaining limits.

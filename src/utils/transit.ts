@@ -117,6 +117,7 @@ export function validateUserData(input: unknown): UserData {
     const data = input as UserData
     if (
         data.version !== 1 ||
+        (data.showFares !== undefined && typeof data.showFares !== 'boolean') ||
         (data.jointOperator !== undefined &&
             data.jointOperator !== 'KMB' &&
             data.jointOperator !== 'CTB') ||
@@ -132,6 +133,7 @@ export function validateUserData(input: unknown): UserData {
     for (const b of data.bookmarks) {
         if (
             !b ||
+            (b.showFare !== undefined && typeof b.showFare !== 'boolean') ||
             typeof b.id !== 'string' ||
             ids.has(b.id) ||
             typeof b.group !== 'string' ||

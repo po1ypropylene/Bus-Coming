@@ -120,7 +120,9 @@ async function prepare(
         },
         patterns === 'circular'
             ? {
-                  route: captured.operator.routes[0],
+                  route: anchor
+                      ? captured.operator.routes.find((r) => r.bound === 'I')!
+                      : captured.operator.routes[0],
                   routes: captured.operator.routes,
                   stops: captured.operator.stops as typeof variantStops,
                   catalog: captured.catalog,
@@ -318,9 +320,18 @@ test('cached circular 720 uses Citybus Wing Wo Street and handles an empty ETA r
     await page.locator('.route-row').first().click()
     const row = page.locator('.stop-row').nth(12)
     await expect(row).toContainText('Wing Wo Street, Connaught Road Central')
+    await expect(row.locator('.stop-fare')).toHaveText('$8.7')
     const request = page.waitForRequest('**/eta/CTB/001185/720')
     await row.locator('.stop-main').click()
     await request
     await expect(row).toContainText('No arrival estimate')
     await expect(row.getByRole('button', { name: 'Save stop' })).toBeVisible()
+})
+
+test('saved 720 shows the Douglas Street boarding fare before opening route details', async ({
+    page,
+}) => {
+    await prepare(page, true, 'circular')
+    await expect(page.locator('.bookmark-route')).toContainText('Douglas Street')
+    await expect(page.locator('.bookmark-route small')).toContainText('$8.7')
 })

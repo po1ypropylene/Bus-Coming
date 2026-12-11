@@ -13,6 +13,8 @@ import { useRouteSearch } from './useRouteSearch'
 import { useTheme } from './useTheme'
 import { useUserData } from './useUserData'
 
+import { useFares } from './useFares'
+
 export function useAppController() {
     const appUpdate = useAppUpdate()
     const {
@@ -28,6 +30,7 @@ export function useAppController() {
         refresh,
     } = useCatalog()
     const { user, saveError, updateUser } = useUserData()
+    const fareCatalog = useFares()
     useTheme(user.appearance)
     const navigation = useRouteNavigation()
     const { tab, selectedRoute } = navigation
@@ -96,6 +99,8 @@ export function useAppController() {
     const backups = useBackups(user, updateUser, setNotice, t)
     return {
         appUpdate,
+        fareCatalog,
+        fares: user.showFares === false ? null : fareCatalog,
         variantCatalog,
         variantError,
         jointCatalog,

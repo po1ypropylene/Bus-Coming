@@ -1,6 +1,6 @@
 # Requirements and implementation status
 
-Last updated: 10 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
+Last updated: 12 December 2026. This is the current behavior and verification scope; Git retains earlier implementation history. See [development](DEVELOPMENT.md) for architecture and invariants, [setup](SETUP.md) for local/phone testing and
 deployment, and [API research](API-RESEARCH.md) for operator contracts and dated observations.
 
 ## Implemented behavior
@@ -26,9 +26,28 @@ Opening a bookmark expands the saved visit and aligns its ETA with the card. Tap
 
 Citybus offers a Liquid Glass timetable variant menu only for multiple distinct, safely matched patterns. Automatic selection uses scheduled departures at the origin in Hong Kong time. A manual choice lasts for the open route. When Citybus lists multiple sequences for a single timetable stop and surrounding stops establish the direction, the stop has one arrival list and one save button. Saved visits use the same combined predictions. At a confirmed circular turnaround such as 720 Wing Wo Street, arrivals and saves use the departing Citybus direction. Paired joint journeys follow KMB’s stop list.
 
+## Boarding fares
+
+The 11 December 2026 audit covered 2,338 nonempty operator itineraries. The snapshot has a price
+or published fare range at 33,207 of 34,340 KMB/Long Win visits, 16,264 of 16,757 Citybus visits
+and all 1,395 NLB visits. All 21,521 boarding visits across 856 distinct TD Citybus paths have
+published fares. Some operator-only services have no TD fare record, and some operator visits
+have no reliable match. [Per-itinerary results](FARE-COVERAGE.csv).
+
+For 720 the old snapshot required an exact match against a different source’s stop list.
+Both operator directions and all five TD paths now have boarding prices. Douglas Street toward
+Grand Promenade is $8.7. Some stops around Central have different fares across variants.
+
+Route details show an adult fare range, changes between boarding stops and the next cheaper boarding
+point. A complete flat fare appears once in the header. Saved cards show their boarding fare unless
+disabled in the card editor. Settings can hide fares throughout the app. Both choices are backed up.
+The same-stop table highlights the cheapest known price and differences only while sorted by fare.
+Unknown fares sort last and the terminal has a blank fare. The dated reference snapshot works
+offline and loads independently of arrivals. See [fare coverage and matching](API-RESEARCH.md#adult-boarding-fares).
+
 ## Arrival correctness and presentation
 
-On route stops and Saved cards, **Other routes at this stop** opens a table below the regular three-arrival card. Each row shows the next timed departure for another visit at the same operator stop ID. Visits without a prediction disappear. Tap the Route or Destination header to sort. Route numbers sort numerically by default. Destination uses the departure’s published destination when available, falls back to the route destination and breaks ties by route number. Repeated visits retain their sequence for ETA filtering.
+On route stops and Saved cards, **Other routes at this stop** opens a table below the regular three-arrival card. Each row shows the next timed departure for another visit at the same operator stop ID. Visits without a prediction disappear. Tap Route, Destination or Fare to sort. Tap the selected header again to reverse the order. Route numbers sort numerically by default. Destination uses the departure’s published destination when available, falls back to the route destination and breaks ties by route number. Repeated visits retain their sequence for ETA filtering.
 
 At one stop, the table combines KMB service variants when route number, direction, sequence, destination, exact prediction time and remark agree. It opens the lowest matching service number, normally service 1. Different times that round to the same minute stay separate, as do Citybus predictions on joint routes.
 
@@ -85,6 +104,20 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.10.1 passed the production build, lint, formatting, 176 unit tests and three publisher
+tests. The app, route variant and fare suites passed 70 browser cases in Chromium and simulated
+mobile WebKit. The regressions cover the Douglas Street bookmark, the circular timetable and a
+cached 720 list predating an additional Statue Square visit. Production offline and update checks
+passed in both engines. The audit measures data coverage; physical iPhone behavior and the fares
+actually collected on vehicles were not verified.
+
+Version 1.10.0 passed build, lint, formatting, 173 unit tests and toolchain checks. The fare,
+app, route variant and accessibility suites passed 69 browser cases in Chromium and simulated
+mobile WebKit; the Chromium-only Lighthouse case skipped WebKit. Fare-specific cases exercised
+360px and 430px layouts, comparison order, focused navigation, saved preferences and a failed
+fare download. Offline and update smoke checks passed in both engines. Physical iPhone behavior
+and operator-wide fare accuracy remain unverified.
 
 Version 1.9.4 passed the production build, formatting, lint, 168 unit tests and toolchain checks. Chromium and simulated mobile WebKit passed 22 route variant and joint route cases. Offline and update checks passed in isolation after intermittent WebKit failures. The cached 720 regression verifies the Citybus request and empty response display. The [network audit](CITYBUS-STOP-AUDIT.md) records data sources and remaining unmatched visits. Physical iPhone behavior and live predictions across the network remain unverified.
 

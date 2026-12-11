@@ -1,3 +1,5 @@
+import { formatFare, isTerminal } from '../services/fares/catalog'
+import { matchJointStop } from '../services/joint/matching'
 import { useState } from 'react'
 import { BookmarkOrder } from '../components/bookmarks/BookmarkOrder'
 import { moveBookmark } from '../utils/bookmarks'
@@ -26,6 +28,8 @@ export function SavedPage() {
         tc,
         user,
         snapshots,
+        stops,
+        fares,
         byRoute,
         stopName,
         lang,
@@ -123,6 +127,26 @@ export function SavedPage() {
                                     ...savedRoute,
                                     jointPartners: indexed?.jointPartners,
                                 }
+                                const show =
+                                    fares && b.showFare !== false && !isTerminal(route, b.seq)
+                                const value = available && fares ? fares.get(route, b.seq) : null
+                                const partner = route.jointPartners?.[0]
+                                const matched =
+                                    show &&
+                                    value !== null &&
+                                    partner &&
+                                    matchJointStop(route, partner, stop.id, b.seq, stops)
+                                const other =
+                                    matched && partner && fares
+                                        ? fares.get(partner, matched.seq)
+                                        : null
+                                const operatorFares =
+                                    partner &&
+                                    other != null &&
+                                    value != null &&
+                                    formatFare(other) !== formatFare(value)
+                                        ? { [route.provider]: value, [partner.provider]: other }
+                                        : undefined
                                 return (
                                     <article className="bookmark-card" key={b.id}>
                                         <div className="bookmark-label">
@@ -158,6 +182,14 @@ export function SavedPage() {
                                                 </strong>
                                                 <small>
                                                     {t.toward} {route.destination[lang]}
+                                                    {show && !operatorFares && (
+                                                        <>
+                                                            {' '}
+                                                            · {formatFare(value)}
+                                                            {fares.pattern(route).holiday &&
+                                                                ' · ' + t.holidayFare}
+                                                        </>
+                                                    )}
                                                 </small>
                                             </span>
                                             <ChevronRight size={18} />
@@ -165,6 +197,7 @@ export function SavedPage() {
                                         {available ? (
                                             <StopArrivals
                                                 key={`${b.id}:${lang}`}
+                                                operatorFares={operatorFares}
                                                 route={route}
                                                 stop={stop}
                                                 seq={b.seq}

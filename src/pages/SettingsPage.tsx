@@ -16,6 +16,7 @@ import { type Lang, PROVIDERS } from '../types/transit'
 export function SettingsPage() {
     const {
         appUpdate,
+        fareCatalog,
         t,
         tc,
         user,
@@ -105,6 +106,37 @@ export function SettingsPage() {
                     </div>
                     <ThemePicker />
                 </section>
+                {fareCatalog && (
+                    <div className="section-heading">
+                        <h2>{t.fare}</h2>
+                    </div>
+                )}
+                {fareCatalog && (
+                    <section className="list-card">
+                        <label className="setting-row">
+                            {t.showFares}
+                            <input
+                                type="checkbox"
+                                checked={user.showFares !== false}
+                                onChange={(e) =>
+                                    updateUser({ ...user, showFares: e.target.checked })
+                                }
+                            />
+                        </label>
+                        {user.showFares !== false && (
+                            <p className="setting-description">
+                                {t.fareDate} {fareCatalog.date} ·{' '}
+                                <a href="https://data.gov.hk/en-data/dataset/hk-td-tis_14-routes-fares-xml">
+                                    {tc ? '運輸署' : 'Transport Department'}
+                                </a>{' '}
+                                ·{' '}
+                                <a href="https://data.gov.hk/en-data/dataset/nlb-bus-nlb-bus-service-v2">
+                                    {company('NLB', tc)}
+                                </a>
+                            </p>
+                        )}
+                    </section>
+                )}
                 <div className="section-heading">
                     <h2>{t.routeData}</h2>
                     <CloudDownload size={16} />

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { formatFare, type fareProfile } from '../../services/fares/catalog'
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import { Bookmark as BookmarkIcon, ChevronRight } from 'lucide-react'
 import { useApp } from '../../app/AppContext'
 import { StopArrivals } from '../arrivals/ArrivalPanel'
@@ -13,8 +14,10 @@ export interface DisplayStop {
 
 export function RouteStopList({
     entries,
+    profile,
     stops,
 }: {
+    profile: ReturnType<typeof fareProfile> | null
     entries: DisplayStop[]
     stops: Record<string, Stop>
 }) {
@@ -52,39 +55,80 @@ export function RouteStopList({
                 const sequences = api ? visitSequences(api) : []
                 const selected = sequences.find((seq) => `${stop.id}:${seq}` === selectedStop)
                 const expanded = selectedStop === key || selected !== undefined
+                const show = !!profile && !profile.flat && index < entries.length - 1
+                const change = profile?.changes[index]
+                const lower = expanded && show ? profile.nextLower(index) : null
                 return (
-                    <article
-                        ref={expanded ? expandedRow : undefined}
-                        key={`${key}:${index}`}
-                        className={`stop-row ${expanded ? 'expanded' : ''}`}
-                    >
-                        <button
-                            className="stop-main"
-                            onClick={() => setSelectedStop(expanded ? null : key)}
-                            aria-expanded={expanded}
-                        >
-                            <span className="stop-sequence">{index + 1}</span>
-                            <span>
-                                <strong>{name[lang]}</strong>
-                                <small>{name[tc ? 'en' : 'tc']}</small>
-                            </span>
-                            <ChevronRight size={18} />
-                        </button>
-                        {expanded && (
-                            <div className="stop-expanded">
-                                {api ? (
-                                    <VisitPanel
-                                        key={`${api.route.id}:${lang}`}
-                                        api={api}
-                                        seq={selected ?? api.seq}
-                                        stops={stops}
-                                    />
-                                ) : (
-                                    <p className="banner">{t.variantStopUnavailable}</p>
-                                )}
+                    <Fragment key={key + ':' + index}>
+                        {change && (
+                            <div className="fare-divider">
+                                {t.fareChanges} {formatFare(change.from)} → {formatFare(change.to)}{' '}
+                                {change.from > change.to && '↓'}
                             </div>
                         )}
-                    </article>
+                        <article
+                            ref={expanded ? expandedRow : undefined}
+                            className={`stop-row ${expanded ? 'expanded' : ''}`}
+                        >
+                            <button
+                                className="stop-main"
+                                onClick={() => setSelectedStop(expanded ? null : key)}
+                                aria-expanded={expanded}
+                            >
+                                <span className="stop-sequence">{index + 1}</span>
+                                <span>
+                                    <strong>{name[lang]}</strong>
+                                    <small>{name[tc ? 'en' : 'tc']}</small>
+                                </span>
+                                {show && (
+                                    <span
+                                        className="stop-fare"
+                                        aria-label={
+                                            t.fare + ' ' + formatFare(profile.values[index])
+                                        }
+                                    >
+                                        {formatFare(profile.values[index])}
+                                    </span>
+                                )}
+                                <ChevronRight size={18} />
+                            </button>
+                            {expanded && (
+                                <div className="stop-expanded">
+                                    {api ? (
+                                        <VisitPanel
+                                            key={`${api.route.id}:${lang}`}
+                                            api={api}
+                                            seq={selected ?? api.seq}
+                                            stops={stops}
+                                            fareLine={
+                                                show && (
+                                                    <p className="expanded-fare">
+                                                        {t.fare} {formatFare(profile.values[index])}
+                                                        {lower &&
+                                                            ' · ' +
+                                                                (lower.ahead === 1
+                                                                    ? t.cheaperNext
+                                                                    : t.cheaperAhead
+                                                                )
+                                                                    .replace(
+                                                                        '{n}',
+                                                                        String(lower.ahead),
+                                                                    )
+                                                                    .replace(
+                                                                        '{fare}',
+                                                                        formatFare(lower.fare),
+                                                                    )}
+                                                    </p>
+                                                )
+                                            }
+                                        />
+                                    ) : (
+                                        <p className="banner">{t.variantStopUnavailable}</p>
+                                    )}
+                                </div>
+                            )}
+                        </article>
+                    </Fragment>
                 )
             })}
         </div>
@@ -95,7 +139,9 @@ function VisitPanel({
     api,
     seq,
     stops,
+    fareLine,
 }: {
+    fareLine: React.ReactNode
     api: NonNullable<DisplayStop['api']>
     seq: number
     stops: Record<string, Stop>
@@ -113,6 +159,7 @@ function VisitPanel({
     return (
         <>
             <StopArrivals
+                fareLine={fareLine}
                 route={route}
                 knownStops={stops}
                 combineVisits={!!otherSequences}

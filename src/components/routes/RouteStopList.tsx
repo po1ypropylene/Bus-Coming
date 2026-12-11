@@ -57,7 +57,6 @@ export function RouteStopList({
                 const expanded = selectedStop === key || selected !== undefined
                 const show = !!profile && !profile.flat && index < entries.length - 1
                 const change = profile?.changes[index]
-                const lower = expanded && show ? profile.nextLower(index) : null
                 return (
                     <Fragment key={key + ':' + index}>
                         {change && (
@@ -100,27 +99,6 @@ export function RouteStopList({
                                             api={api}
                                             seq={selected ?? api.seq}
                                             stops={stops}
-                                            fareLine={
-                                                show && (
-                                                    <p className="expanded-fare">
-                                                        {t.fare} {formatFare(profile.values[index])}
-                                                        {lower &&
-                                                            ' · ' +
-                                                                (lower.ahead === 1
-                                                                    ? t.cheaperNext
-                                                                    : t.cheaperAhead
-                                                                )
-                                                                    .replace(
-                                                                        '{n}',
-                                                                        String(lower.ahead),
-                                                                    )
-                                                                    .replace(
-                                                                        '{fare}',
-                                                                        formatFare(lower.fare),
-                                                                    )}
-                                                    </p>
-                                                )
-                                            }
                                         />
                                     ) : (
                                         <p className="banner">{t.variantStopUnavailable}</p>
@@ -139,9 +117,7 @@ function VisitPanel({
     api,
     seq,
     stops,
-    fareLine,
 }: {
-    fareLine: React.ReactNode
     api: NonNullable<DisplayStop['api']>
     seq: number
     stops: Record<string, Stop>
@@ -159,7 +135,6 @@ function VisitPanel({
     return (
         <>
             <StopArrivals
-                fareLine={fareLine}
                 route={route}
                 knownStops={stops}
                 combineVisits={!!otherSequences}

@@ -2407,7 +2407,6 @@ progress {
 .fare-summary,
 .stop-fare,
 .fare-divider,
-.expanded-fare,
 .comparison-fare {
     font-variant-numeric: tabular-nums;
     color: var(--muted);
@@ -2424,9 +2423,6 @@ progress {
 .fare-divider {
     padding: 6px 18px;
     border-block-start: 1px solid var(--line);
-}
-.expanded-fare {
-    margin: 8px 0;
 }
 .save-dialog .fare-toggle {
     display: flex;

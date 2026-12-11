@@ -38,8 +38,8 @@ For 720 the old snapshot required an exact match against a different source’s 
 Both operator directions and all five TD paths now have boarding prices. Douglas Street toward
 Grand Promenade is $8.7. Some stops around Central have different fares across variants.
 
-Route details show an adult fare range, changes between boarding stops and the next cheaper boarding
-point. A complete flat fare appears once in the header. Saved cards show their boarding fare unless
+Route details show an adult fare range, fare changes between boarding stops and boarding fares
+beside stop names. A complete flat fare appears once in the header. Saved cards show their fare unless
 disabled in the card editor. Settings can hide fares throughout the app. Both choices are backed up.
 The same-stop table highlights the cheapest known price and differences only while sorted by fare.
 Unknown fares sort last and the terminal has a blank fare. The dated reference snapshot works
@@ -104,6 +104,11 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.10.2 passed the production build, lint, formatting, 176 unit tests and toolchain checks.
+Six fixture-backed fare checks passed in Chromium and simulated mobile WebKit, including the
+expanded stop panel with no fare line. Production offline and update checks passed in both engines.
+Physical iPhone and live operator checks were outside this verification.
 
 Version 1.10.1 passed the production build, lint, formatting, 176 unit tests and three publisher
 tests. The app, route variant and fare suites passed 70 browser cases in Chromium and simulated

@@ -27,9 +27,7 @@ for (const width of [360, 430]) {
         await expect(page.locator('.fare-divider')).toContainText('$8.0 → $5.0')
         await expect(page.locator('.stop-fare')).toHaveText(['$8.0', '$5.0'])
         await page.locator('.stop-main').first().click()
-        await expect(page.locator('.expanded-fare')).toHaveText(
-            'Fare $8.0 · $5.0 from 1 stop ahead',
-        )
+        await expect(page.locator('.stop-expanded').getByText(/Fare \$/)).toHaveCount(0)
         await page.getByRole('button', { name: 'Other routes at this stop' }).click()
         const table = page.locator('.other-routes')
         const fare = table.getByRole('button', { name: 'Fare', exact: true })

@@ -29,7 +29,7 @@ it('selects Sunday and public holiday tables at Hong Kong midnight', () => {
         expect(loadFares(raw, Date.parse(day + 'T16:00:00Z')).get(route, 3)).toBe(8)
     }
 })
-it('summarises known boarding fares and finds only strictly lower subsequent stops', () => {
+it('summarises known boarding fares and identifies fare changes', () => {
     const profile = fareProfile([8, 8, 6, 7, null, 5, null])
     expect(profile.changes).toEqual([
         null,
@@ -41,9 +41,6 @@ it('summarises known boarding fares and finds only strictly lower subsequent sto
         null,
     ])
     expect([profile.min, profile.max, profile.flat]).toEqual([5, 8, false])
-    expect(profile.nextLower(0)).toEqual({ ahead: 2, fare: 6 })
-    expect(profile.nextLower(2)).toEqual({ ahead: 3, fare: 5 })
-    expect(profile.nextLower(5)).toBeNull()
     expect(fareProfile([5, 5, null]).flat).toBe(true)
     expect(fareProfile([5, null, null]).flat).toBe(false)
 })

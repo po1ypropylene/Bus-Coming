@@ -19,7 +19,6 @@ interface PanelProps {
     seq: number
     lang: Lang
     t: Copy
-    fareLine?: React.ReactNode
     operatorFares?: Partial<Record<Route['provider'], Fare>>
     combineVisits?: boolean
     knownStops?: Record<string, Stop>
@@ -64,7 +63,6 @@ export function StopArrivals(props: PanelProps) {
     return (
         <>
             <ArrivalPanel {...props} combineVisits={combineVisits} />
-            {props.fareLine}
             {(!snapshot || visits.length > 0) && (
                 <GlassButton
                     type="button"

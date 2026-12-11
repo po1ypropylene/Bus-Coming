@@ -28,12 +28,6 @@ export function fareProfile(values: Fare[]) {
         max,
         flat: min !== null && min === max && known.length === boarding.length,
         changes,
-        nextLower(index: number) {
-            const from = values[index]
-            if (typeof from !== 'number') return null
-            const next = values.findIndex((v, i) => i > index && typeof v === 'number' && v < from)
-            return next < 0 ? null : { ahead: next - index, fare: values[next]! }
-        },
     }
 }
 

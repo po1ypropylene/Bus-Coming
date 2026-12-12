@@ -1,6 +1,7 @@
 """Build the offline fare snapshot and a per-itinerary coverage audit from public data."""
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
@@ -176,8 +177,29 @@ def match_operator(provider, stops, patterns):
     return [fare_options(v) for v in evidence]
 
 
+def supplement(prices, ids, row):
+    # Bind reviewed exceptions to the complete ordered itinerary, including repeats.
+    if not row or hashlib.sha256(",".join(ids).encode()).hexdigest() != row["stops_sha256"]:
+        return
+    for entry in filter(None, row["boarding_fares"].split(",")):
+        seq, value = entry.split(":")
+        index, fare = int(seq) - 1, float(value)
+        if not 0 <= index < len(prices) or not math.isfinite(fare) or fare < 0:
+            raise ValueError(f"Invalid supplement: {entry}")
+        if prices[index] is None:
+            prices[index] = fare
+    unknown = " ".join(str(i) for i, value in enumerate(prices, 1) if value is None)
+    if unknown and unknown == row["excluded_sequences"]:
+        return row["reason"]
+
+
 def generate(root, output, audit):
     date, families, variants = td_patterns(root)
+    extras = {}
+    # Recheck operator prices before carrying them to another TD edition.
+    if date == "2026-12-08":
+        with Path(__file__).with_name("operator-fares.csv").open() as file:
+            extras = {row["identity"]: row for row in csv.DictReader(file)}
     holidays = read(root / "holidays.json")["vcalendar"][0]["vevent"]
     lines = [date, ",".join(sorted({day["dtstart"][0] for day in holidays}))]
     report = []
@@ -212,7 +234,9 @@ def generate(root, output, audit):
             raise ValueError(f"Non-contiguous operator sequences: {key}")
         ids = [code for _, code in visits]
         prices = match_operator(provider, [coords.get(c) for c in ids], families[provider, number])
-        emit(provider, number, key, ids, prices, reason="unmatched operator visits" if families[provider, number] else "no TD operator/number record")
+        reviewed_gap = supplement(prices, ids, extras.get(key))
+        reason = "unmatched operator visits" if families[provider, number] else "no TD operator/number record"
+        emit(provider, number, key, ids, prices, reason=reviewed_gap or reason)
     for r in read(root / "kmbroutes.json")["data"]:
         identity = r["route"], r["bound"], r["service_type"]
         process("KMB", r["route"], "KMB:" + ":".join(identity), links[identity], kmb_stops)
@@ -220,6 +244,8 @@ def generate(root, output, audit):
     city_stops = {code: Stop(code, *coords) for code, coords in read(root / "city-coordinates.json").items()}
     for r in read(root / "ctbroutes.json")["data"]:
         number = r["route"]
+        if number == "50K" and r["orig_en"] == "Tuen Mun Station" and r["dest_en"] == "Castle Peak Hospital":
+            continue  # Citybus E202601564a03, 5 December 2026 only
         for direction in ["outbound", "inbound"]:
             visits = read(root / "ctb" / f"{number}-{direction}.json")["data"]
             process("CTB", number, f"CTB:{number}:{direction[0].upper()}:1",
@@ -231,6 +257,12 @@ def generate(root, output, audit):
             return None if v is None or v == "" else float(v)
         emit("NLB", r["routeNo"], "NLB:" + str(r["routeId"]), [str(s["stopId"]) for s in visits],
              [price(s, "fare") for s in visits[:-1]], [price(s, "fareHoliday") for s in visits[:-1]])
+    if extras:
+        # Older offline KMB catalogues remain usable until their next refresh.
+        current = {line.rsplit("\t", 1)[0] for line in lines}
+        for row in Path(__file__).with_name("previous-fares.tsv").read_text().splitlines():
+            if row.rsplit("\t", 1)[0] not in current:
+                lines.append(row)
     output.write_text("\n".join(lines) + "\n")
     with audit.open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")

@@ -123,6 +123,30 @@ NLB supplies regular and holiday fares for each operator route ID and stop direc
 [government open-data feed](https://data.gov.hk/en-data/dataset/nlb-bus-nlb-bus-service-v2).
 Sundays and [1823 public holidays](https://www.1823.gov.hk/common/ical/en.json) use its holiday table.
 
+### Operator exceptions reviewed on 12 December 2026
+
+The 8 December TD edition uses [supplemental fares](../scripts/operator-fares.csv) for missing
+prices only. Each row requires the operator, route, bound, service and SHA-256 of the comma-joined
+ordered stop IDs. Prices use one-based boarding sequences. Recheck the rows before enabling them
+for a newer TD edition. [Earlier KMB lists](../scripts/previous-fares.tsv) preserve exact matches
+for cached 278P and 288B itineraries from 11 December.
+
+- Checked the [KMB route list](https://data.etabus.gov.hk/v1/transport/kmb/route/) and
+  [KMB stop fares](https://search.kmb.hk/KMBWebSite/Function/FunctionRequest.ashx?action=getstops&route=101R&bound=1&serviceType=1).
+  Use AirFare in stop order for the matching service and bound (1 outbound, 2 inbound).
+  Check lengths and stop names, allowing truncated names and stop codes. KMB ticket notices
+  take priority over placeholder or conflicting values for [regular pet buses](https://kmb.hk/news_detail.html?id=1389&year=2026)
+  ($35) and [Christmas night tours](https://e.kmb.hk/news_detail.html?id=1463&year=2026)
+  ($56, scheduled through 20 December). These are one-person, one-pet tickets.
+- Checked the [Citybus route list](https://rt.data.gov.hk/v2/transport/citybus/route/CTB)
+  against [Citybus route search](https://mobile.citybus.com.hk/nwp3/) and its
+  [fare listing](https://mobile.citybus.com.hk/nwp3/printout1.php?code=X&l=1).
+  Use the adult price at the matching stop ID in the same direction. Exclude alighting-only
+  visits and [cancelled 795 stops](https://www.citybus.com.hk/en/uploadedPressRelease/22414_20261127_ENG.pdf#page=4).
+  The [50K notice](https://mobile.citybus.com.hk/pdf/E202601564a03.pdf#page=3) limited the
+  Tuen Mun Station–Castle Peak Hospital shuttle to 5 December. Review the endpoint exclusion
+  in the catalogue and generator if the operator announces another run.
+
 ### Network audit and reproduction
 
 The [coverage CSV](FARE-COVERAGE.csv) records each checked operator itinerary, TD Citybus path,
@@ -144,6 +168,6 @@ the timetable under those operators. Counts are per operator and can include a s
 
 The fetcher resumes completed files in that directory. The optional `--citybus-manifest URL`
 reuses the app’s checksum-verified operator snapshot for Citybus coordinates and names. Every
-route-stop list is still obtained from the operator. The 11 December collection used this option
-and the TD fare edition dated 8 December 2026. See the [implementation status](REQUIREMENTS-AND-STATUS.md#boarding-fares)
+route-stop list is still obtained from the operator. The 11 December Citybus collection used this option
+and the TD fare edition dated 8 December 2026. KMB routes, links and stops were refreshed on 12 December. See the [implementation status](REQUIREMENTS-AND-STATUS.md#boarding-fares)
 for measured coverage and remaining limits.

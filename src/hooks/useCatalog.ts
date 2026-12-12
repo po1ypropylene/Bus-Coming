@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { db } from '../storage/catalogDb'
+import { db, restoreCatalogs } from '../storage/catalogDb'
 import { cachedVariantCatalog, VARIANT_CACHE_KEY } from '../services/variants/catalog'
 import type { VariantCatalog } from '../services/variants/types'
 import { cachedJointCatalog, JOINT_CACHE_KEY } from '../services/joint/catalog'
@@ -65,8 +65,7 @@ export function useCatalog() {
             .then(async (database) => {
                 try {
                     return await Promise.all([
-                        database.getAll('snapshots'),
-                        database.getAll('routeCatalogs'),
+                        restoreCatalogs(database),
                         database.get('responses', JOINT_CACHE_KEY),
                         database.get('responses', VARIANT_CACHE_KEY),
                     ])
@@ -74,7 +73,7 @@ export function useCatalog() {
                     database.close()
                 }
             })
-            .then(([saved, catalogs, joint, variants]) => {
+            .then(([[saved, catalogs], joint, variants]) => {
                 if (active) {
                     setVariantCatalog(cachedVariantCatalog(variants?.data))
                     setJointCatalog(cachedJointCatalog(joint?.data))

@@ -1,19 +1,22 @@
+import { isExpired } from './expired'
 import type { Route, RouteCatalog } from '../../types/transit'
 import { type CatalogClient, name, pool, type Row, stopCollector } from './shared'
 
 export function citybusRoutes(rows: Row[]): Route[] {
-    return rows.flatMap((row) =>
-        (['O', 'I'] as const).map((bound) => ({
-            id: `CTB:${row.route}:${bound}:1`,
-            number: String(row.route),
-            provider: 'CTB' as const,
-            bound,
-            service: '1',
-            origin: name(row, bound === 'O' ? 'orig' : 'dest'),
-            destination: name(row, bound === 'O' ? 'dest' : 'orig'),
-            stops: [],
-        })),
-    )
+    return rows
+        .flatMap((row) =>
+            (['O', 'I'] as const).map((bound) => ({
+                id: `CTB:${row.route}:${bound}:1`,
+                number: String(row.route),
+                provider: 'CTB' as const,
+                bound,
+                service: '1',
+                origin: name(row, bound === 'O' ? 'orig' : 'dest'),
+                destination: name(row, bound === 'O' ? 'dest' : 'orig'),
+                stops: [],
+            })),
+        )
+        .filter((route) => !isExpired(route))
 }
 
 export async function citybusRouteStops(route: Route, get: CatalogClient['get']) {

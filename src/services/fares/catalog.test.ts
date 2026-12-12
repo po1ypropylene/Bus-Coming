@@ -89,3 +89,20 @@ it('covers every boarding visit on both 720 operator directions and all captured
         expect(values!.at(-1)).toBeNull()
     }
 })
+
+it('uses the Citybus race-day section fare only for the audited stop order', () => {
+    const fares = loadFares(snapshot, 0)
+    const ids =
+        '002470,001475,001412,001413,001534,001535,001772,001529,001572,001642,003005,001689,001452,001448,001503,001504,001505,001506,001797,001508,002977'
+    const race: Route = {
+        ...route,
+        provider: 'CTB',
+        number: '101R',
+        id: 'CTB:101R:O:1',
+        stops: ids.split(',').map((code, i) => ({ id: 'CTB:' + code, seq: i + 1 })),
+    }
+    expect(fares.get(race, 1)).toBe(19.2)
+    expect(fares.get(race, 2)).toBe(10.4)
+    expect(fares.get(race, 21)).toBeNull()
+    expect(fares.get({ ...race, stops: race.stops.slice(1) }, 1)).toBeNull()
+})

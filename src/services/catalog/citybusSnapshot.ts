@@ -1,3 +1,4 @@
+import { isExpired } from './expired'
 import type { Snapshot } from '../../types/transit'
 import { WEEK } from '../../types/transit'
 import { makeSnapshot } from '../../utils/transit'
@@ -93,7 +94,14 @@ export function validateCitybusSnapshot(input: unknown, updatedAt: number): Snap
         }
     }
     // Rebuild the derived index; never trust a downloaded reverse index.
-    return { ...makeSnapshot('CTB', value.routes, value.stops), updatedAt }
+    return {
+        ...makeSnapshot(
+            'CTB',
+            value.routes.filter((route) => !isExpired(route)),
+            value.stops,
+        ),
+        updatedAt,
+    }
 }
 
 export async function fetchCitybusSnapshot(

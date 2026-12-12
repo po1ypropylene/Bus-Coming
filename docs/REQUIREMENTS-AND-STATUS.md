@@ -28,11 +28,16 @@ Citybus offers a Liquid Glass timetable variant menu only for multiple distinct,
 
 ## Boarding fares
 
-The 11 December 2026 audit covered 2,338 nonempty operator itineraries. The snapshot has a price
-or published fare range at 33,207 of 34,340 KMB/Long Win visits, 16,264 of 16,757 Citybus visits
-and all 1,395 NLB visits. All 21,521 boarding visits across 856 distinct TD Citybus paths have
-published fares. Some operator-only services have no TD fare record, and some operator visits
-have no reliable match. [Per-itinerary results](FARE-COVERAGE.csv).
+The 12 December 2026 audit covered 2,341 nonempty operator itineraries. The snapshot has a price
+or published range at all 34,368 KMB/Long Win visits, 16,718 of 16,751 Citybus visits and all
+1,395 NLB visits before the terminus. The remaining 33 Citybus visits comprise 27 alighting-only
+positions and six cancelled stops still in the 795 operator feed. The app preserves the feed's
+sequence for ETA matching and leaves those prices blank. All 21,521 boarding visits across 856
+distinct TD Citybus paths have published fares. [Per-itinerary results](FARE-COVERAGE.csv).
+
+The expired 50K hospital open day shuttle is excluded from Citybus downloads and removed from
+cached route lists, reverse indexes and on-demand details on startup. Saved bookmarks are retained.
+Seasonal services remain searchable. Pet bus fares represent one person with one pet.
 
 For 720 the old snapshot required an exact match against a different source’s stop list.
 Both operator directions and all five TD paths now have boarding prices. Douglas Street toward
@@ -104,6 +109,13 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.10.3 passed build, lint, formatting, 177 unit tests, toolchain checks and four fare
+publisher tests. Regeneration reproduced both output files byte for byte. Eight fare and Citybus
+browser checks passed in Chromium and simulated mobile WebKit, including cleanup of a stale offline
+catalogue. Production offline and update checks passed in both engines. Live checks covered KMB
+and Citybus route listings and fare gaps. Physical iPhone behavior and network-wide service
+operation remain unverified.
 
 Version 1.10.2 passed the production build, lint, formatting, 176 unit tests and toolchain checks.
 Six fixture-backed fare checks passed in Chromium and simulated mobile WebKit, including the

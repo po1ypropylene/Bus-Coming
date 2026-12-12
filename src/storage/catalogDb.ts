@@ -1,3 +1,5 @@
+import { isExpired } from '../services/catalog/expired'
+import { makeSnapshot } from '../utils/transit'
 import { type DBSchema, openDB } from 'idb'
 import type { Provider, RouteCatalog, RouteDetails, Snapshot } from '../types/transit'
 
@@ -27,4 +29,32 @@ export function db() {
         },
     })
     return opening
+}
+
+// Clean up existing offline generations atomically without changing their freshness.
+export async function restoreCatalogs(database: Awaited<ReturnType<typeof db>>) {
+    const tx = database.transaction(['snapshots', 'routeCatalogs', 'routeDetails'], 'readwrite')
+    const [snapshots, catalogs] = await Promise.all([
+        tx.objectStore('snapshots').getAll(),
+        tx.objectStore('routeCatalogs').getAll(),
+    ])
+    for (const snapshot of snapshots) {
+        if (snapshot.provider !== 'CTB' || !snapshot.routes.some(isExpired)) continue
+        snapshot.routes = snapshot.routes.filter((route) => !isExpired(route))
+        const rebuilt = makeSnapshot('CTB', snapshot.routes, snapshot.stops)
+        snapshot.stopRoutes = rebuilt.stopRoutes
+        await tx.objectStore('snapshots').put(snapshot)
+    }
+    for (const catalog of catalogs) {
+        if (!catalog.routes.some(isExpired)) continue
+        catalog.routes = catalog.routes.filter((route) => !isExpired(route))
+        await tx.objectStore('routeCatalogs').put(catalog)
+    }
+    const details = tx.objectStore('routeDetails')
+    for (const id of ['CTB:50K:O:1', 'CTB:50K:I:1']) {
+        const detail = await details.get(id)
+        if (detail && isExpired(detail.route)) await details.delete(id)
+    }
+    await tx.done
+    return [snapshots, catalogs] as const
 }

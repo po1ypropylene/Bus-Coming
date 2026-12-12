@@ -6,9 +6,14 @@ const base = {
     KMB: 'https://data.etabus.gov.hk/v1/transport/kmb',
 }
 const responses = {}
+const fareManifest = 'https://bus-coming-data.peterpo.com/fares/manifest.json'
 async function get(url) {
     for (let attempt = 0; attempt < 3; attempt++) {
         const response = await fetch(url, { signal: AbortSignal.timeout(25000) })
+        if (url === fareManifest && response.status === 404) {
+            responses[url] = { capturedAt: new Date().toISOString(), status: response.status }
+            return
+        }
         if (response.ok) {
             const json = await response.json()
             responses[url] = { capturedAt: new Date().toISOString(), json }
@@ -92,6 +97,7 @@ for (const route of routes) {
         )
     }
 }
+await get(fareManifest)
 const capturedAt = new Date().toISOString()
 await mkdir('scripts/fixtures', { recursive: true })
 await writeFile(

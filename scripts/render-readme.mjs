@@ -81,6 +81,7 @@ function installReplay(fixture) {
             if (typeof document === 'undefined') postMessage({ type: 'captureError', url })
             return Promise.reject(new Error(`Uncaptured API requested: ${url}`))
         }
+        if (captured.status === 404) return Promise.resolve(new Response(null, { status: 404 }))
         return Promise.resolve(Response.json(captured.json))
     }
 }
@@ -293,6 +294,10 @@ try {
         { scheme: 'dark', fixture: transit, screens: ['saved', 'route', 'compact'] },
     ]) {
         if (process.argv.includes('--comparison-only') && example.fixture !== comparison) continue
+        if (process.argv.includes('--variants-only')) {
+            if (example.scheme !== 'light' || !example.screens.includes('route')) continue
+            example.screens = ['route']
+        }
         scheme = example.scheme
         fixture = example.fixture
         await command(`/session/${session}/url`, { url: `${captureOrigin}/__capture` })
@@ -310,6 +315,9 @@ try {
                 await waitFor(
                     'return !!document.querySelector(".other-routes tbody tr") && !document.querySelector(".other-routes + [role=status]")',
                 )
+                await waitFor(`const rows = [...document.querySelectorAll('.other-routes tbody tr')]
+                    return rows.length === ${shared.routes.length + 1} &&
+                        rows.every(row => row.querySelector('.comparison-fare')?.textContent.includes('$'))`)
                 await execute(`const card = document.querySelector('.bookmark-card')
                     const top = document.querySelector('.app-header').getBoundingClientRect().bottom
                     window.scrollBy({top: card.getBoundingClientRect().top - top - 8, behavior: 'instant'})`)
@@ -326,23 +334,33 @@ try {
             }
             await settleRendering()
             if (screen === 'route') {
-                if (scheme === 'light') {
-                    // Show the operator stop list so a dated next departure won't age in the README.
-                    const picker = '.variant-picker [aria-haspopup="menu"]'
-                    await waitFor(`return !!document.querySelector('${picker}')`)
-                    await execute(`document.querySelector('${picker}').click()`)
-                    const operator = `[...document.querySelectorAll('[role="menuitemradio"]')].find(item => item.textContent.includes('營辦商站序'))`
-                    await waitFor(`return !!${operator}`)
-                    await execute(`${operator}.click()`)
-                    await waitFor(
-                        `return document.querySelector('${picker}').textContent.includes('營辦商站序') && !document.querySelector('.arrival-skeleton, .arrival-top button[aria-busy=true]')`,
-                    )
-                }
                 // Bookmark navigation aligns the saved stop. Capture the route heading instead.
                 await execute('window.scrollTo({ top: 0, behavior: "instant" })')
                 await settleRendering()
             }
+            if (screen === 'route' && scheme === 'light') {
+                const picker = '.variant-picker [aria-haspopup="menu"]'
+                await waitFor(`return !!document.querySelector('${picker}')`)
+                await execute(`document.querySelector('${picker}').click()`)
+                await waitFor(
+                    `return document.querySelectorAll('[role="menuitemradio"]').length > 1`,
+                )
+                await settleRendering()
+            }
             if (screen === 'compact') {
+                if (scheme === 'light') {
+                    const operator = `[...document.querySelectorAll('[role="menuitemradio"]')].find(item => item.textContent.includes('營辦商站序'))`
+                    // Safari may dismiss the menu when the frame tab takes focus.
+                    await execute(
+                        `if (!${operator}) document.querySelector('.variant-picker [aria-haspopup="menu"]').click()`,
+                    )
+                    await waitFor(`return !!${operator}`)
+                    await execute(`${operator}.click()`)
+                    await waitFor(
+                        `return document.querySelector('.variant-picker [aria-haspopup="menu"]').textContent.includes('營辦商站序') && !document.querySelector('.arrival-skeleton, .arrival-top button[aria-busy=true]')`,
+                    )
+                    await settleRendering()
+                }
                 await execute(`const row = document.querySelectorAll('.stop-row')[2]
                     window.scrollBy({top: row.getBoundingClientRect().top -
                         document.querySelector('.app-header').getBoundingClientRect().bottom - 52,

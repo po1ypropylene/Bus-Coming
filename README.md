@@ -28,8 +28,6 @@ Keep favourite stops together, check upcoming arrivals and browse route stops in
 
 Open **Other routes at this stop** to compare upcoming arrivals. Sort by route or destination, then tap a row to switch routes. The route number, destination and back button stay visible as you scroll through stops.
 
-Screenshots use recorded example data in desktop Safari with a simulated iPhone frame.
-
 ## Everyday use
 
 - **Routes:** search a route number, choose a direction and tap a stop for arrivals. Save stops for quick access.

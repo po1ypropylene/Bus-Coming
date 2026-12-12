@@ -1,6 +1,6 @@
 {
-    "capturedAt": "2026-12-05T15:30:17.699Z",
-    "stopId": "CTB:001226",
+    "capturedAt": "2026-12-12T05:10:30.443Z",
+    "stopId": "CTB:001312",
     "routes": [
         {
             "id": "CTB:8X:O:1",
@@ -18,8 +18,148 @@
             },
             "stops": [
                 {
+                    "id": "CTB:001382",
+                    "seq": 1
+                },
+                {
+                    "id": "CTB:001311",
+                    "seq": 2
+                },
+                {
+                    "id": "CTB:001366",
+                    "seq": 3
+                },
+                {
+                    "id": "CTB:001312",
+                    "seq": 4
+                },
+                {
                     "id": "CTB:001226",
                     "seq": 5
+                },
+                {
+                    "id": "CTB:001227",
+                    "seq": 6
+                },
+                {
+                    "id": "CTB:001228",
+                    "seq": 7
+                },
+                {
+                    "id": "CTB:001339",
+                    "seq": 8
+                },
+                {
+                    "id": "CTB:001340",
+                    "seq": 9
+                },
+                {
+                    "id": "CTB:001341",
+                    "seq": 10
+                },
+                {
+                    "id": "CTB:001387",
+                    "seq": 11
+                },
+                {
+                    "id": "CTB:001229",
+                    "seq": 12
+                },
+                {
+                    "id": "CTB:001230",
+                    "seq": 13
+                },
+                {
+                    "id": "CTB:001231",
+                    "seq": 14
+                },
+                {
+                    "id": "CTB:001232",
+                    "seq": 15
+                },
+                {
+                    "id": "CTB:001233",
+                    "seq": 16
+                },
+                {
+                    "id": "CTB:001277",
+                    "seq": 17
+                },
+                {
+                    "id": "CTB:001278",
+                    "seq": 18
+                },
+                {
+                    "id": "CTB:001280",
+                    "seq": 19
+                },
+                {
+                    "id": "CTB:001364",
+                    "seq": 20
+                },
+                {
+                    "id": "CTB:001283",
+                    "seq": 21
+                },
+                {
+                    "id": "CTB:001286",
+                    "seq": 22
+                },
+                {
+                    "id": "CTB:001214",
+                    "seq": 23
+                },
+                {
+                    "id": "CTB:002406",
+                    "seq": 24
+                },
+                {
+                    "id": "CTB:002457",
+                    "seq": 25
+                },
+                {
+                    "id": "CTB:002567",
+                    "seq": 26
+                },
+                {
+                    "id": "CTB:002547",
+                    "seq": 27
+                },
+                {
+                    "id": "CTB:002548",
+                    "seq": 28
+                },
+                {
+                    "id": "CTB:002549",
+                    "seq": 29
+                },
+                {
+                    "id": "CTB:002550",
+                    "seq": 30
+                },
+                {
+                    "id": "CTB:002490",
+                    "seq": 31
+                },
+                {
+                    "id": "CTB:002491",
+                    "seq": 32
+                },
+                {
+                    "id": "CTB:002957",
+                    "seq": 33
+                },
+                {
+                    "id": "CTB:002958",
+                    "seq": 34
+                },
+                {
+                    "id": "CTB:002959",
+                    "seq": 35
+                },
+                {
+                    "id": "CTB:002972",
+                    "seq": 36
                 }
             ]
         },
@@ -39,8 +179,132 @@
             },
             "stops": [
                 {
+                    "id": "CTB:001382",
+                    "seq": 1
+                },
+                {
+                    "id": "CTB:001311",
+                    "seq": 2
+                },
+                {
+                    "id": "CTB:001366",
+                    "seq": 3
+                },
+                {
+                    "id": "CTB:001312",
+                    "seq": 4
+                },
+                {
                     "id": "CTB:001226",
                     "seq": 5
+                },
+                {
+                    "id": "CTB:001227",
+                    "seq": 6
+                },
+                {
+                    "id": "CTB:001228",
+                    "seq": 7
+                },
+                {
+                    "id": "CTB:001339",
+                    "seq": 8
+                },
+                {
+                    "id": "CTB:001340",
+                    "seq": 9
+                },
+                {
+                    "id": "CTB:001341",
+                    "seq": 10
+                },
+                {
+                    "id": "CTB:001387",
+                    "seq": 11
+                },
+                {
+                    "id": "CTB:001229",
+                    "seq": 12
+                },
+                {
+                    "id": "CTB:001230",
+                    "seq": 13
+                },
+                {
+                    "id": "CTB:001231",
+                    "seq": 14
+                },
+                {
+                    "id": "CTB:001232",
+                    "seq": 15
+                },
+                {
+                    "id": "CTB:001233",
+                    "seq": 16
+                },
+                {
+                    "id": "CTB:001300",
+                    "seq": 17
+                },
+                {
+                    "id": "CTB:001301",
+                    "seq": 18
+                },
+                {
+                    "id": "CTB:001302",
+                    "seq": 19
+                },
+                {
+                    "id": "CTB:001303",
+                    "seq": 20
+                },
+                {
+                    "id": "CTB:001304",
+                    "seq": 21
+                },
+                {
+                    "id": "CTB:001288",
+                    "seq": 22
+                },
+                {
+                    "id": "CTB:001271",
+                    "seq": 23
+                },
+                {
+                    "id": "CTB:001272",
+                    "seq": 24
+                },
+                {
+                    "id": "CTB:001273",
+                    "seq": 25
+                },
+                {
+                    "id": "CTB:001274",
+                    "seq": 26
+                },
+                {
+                    "id": "CTB:001275",
+                    "seq": 27
+                },
+                {
+                    "id": "CTB:001276",
+                    "seq": 28
+                },
+                {
+                    "id": "CTB:001277",
+                    "seq": 29
+                },
+                {
+                    "id": "CTB:001332",
+                    "seq": 30
+                },
+                {
+                    "id": "CTB:001310",
+                    "seq": 31
+                },
+                {
+                    "id": "CTB:001249",
+                    "seq": 32
                 }
             ]
         },
@@ -60,19 +324,51 @@
             },
             "stops": [
                 {
+                    "id": "CTB:001382",
+                    "seq": 1
+                },
+                {
+                    "id": "CTB:001311",
+                    "seq": 2
+                },
+                {
+                    "id": "CTB:001366",
+                    "seq": 3
+                },
+                {
+                    "id": "CTB:001312",
+                    "seq": 4
+                },
+                {
                     "id": "CTB:001226",
                     "seq": 5
+                },
+                {
+                    "id": "CTB:001344",
+                    "seq": 6
+                },
+                {
+                    "id": "CTB:002417",
+                    "seq": 7
+                },
+                {
+                    "id": "CTB:002421",
+                    "seq": 8
+                },
+                {
+                    "id": "CTB:001151",
+                    "seq": 9
                 }
             ]
         }
     ],
     "responses": {
         "https://rt.data.gov.hk/v2/transport/citybus/route/CTB/8X": {
-            "capturedAt": "2026-12-05T15:30:15.570Z",
+            "capturedAt": "2026-12-12T05:10:26.537Z",
             "json": {
                 "type": "Route",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:38+08:00",
+                "generated_timestamp": "2026-12-12T13:10:26+08:00",
                 "data": {
                     "co": "CTB",
                     "route": "8X",
@@ -87,11 +383,11 @@
             }
         },
         "https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/8X/outbound": {
-            "capturedAt": "2026-12-05T15:30:16.895Z",
+            "capturedAt": "2026-12-12T05:10:26.586Z",
             "json": {
                 "type": "RouteStop",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:30:15+08:00",
+                "generated_timestamp": "2026-12-12T13:10:18+08:00",
                 "data": [
                     {
                         "co": "CTB",
@@ -385,11 +681,11 @@
             }
         },
         "https://rt.data.gov.hk/v2/transport/citybus/route/CTB/82": {
-            "capturedAt": "2026-12-05T15:30:16.960Z",
+            "capturedAt": "2026-12-12T05:10:26.850Z",
             "json": {
                 "type": "Route",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:38+08:00",
+                "generated_timestamp": "2026-12-12T13:10:26+08:00",
                 "data": {
                     "co": "CTB",
                     "route": "82",
@@ -404,11 +700,11 @@
             }
         },
         "https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/82/outbound": {
-            "capturedAt": "2026-12-05T15:30:17.018Z",
+            "capturedAt": "2026-12-12T05:10:28.047Z",
             "json": {
                 "type": "RouteStop",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:27:35+08:00",
+                "generated_timestamp": "2026-12-12T13:10:26+08:00",
                 "data": [
                     {
                         "co": "CTB",
@@ -670,11 +966,11 @@
             }
         },
         "https://rt.data.gov.hk/v2/transport/citybus/route/CTB/789": {
-            "capturedAt": "2026-12-05T15:30:17.075Z",
+            "capturedAt": "2026-12-12T05:10:28.552Z",
             "json": {
                 "type": "Route",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:39+08:00",
+                "generated_timestamp": "2026-12-12T13:10:28+08:00",
                 "data": {
                     "co": "CTB",
                     "route": "789",
@@ -689,11 +985,11 @@
             }
         },
         "https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/789/outbound": {
-            "capturedAt": "2026-12-05T15:30:17.133Z",
+            "capturedAt": "2026-12-12T05:10:29.191Z",
             "json": {
                 "type": "RouteStop",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:27:34+08:00",
+                "generated_timestamp": "2026-12-12T13:10:28+08:00",
                 "data": [
                     {
                         "co": "CTB",
@@ -770,302 +1066,318 @@
                 ]
             }
         },
-        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001226/8P": {
-            "capturedAt": "2026-12-05T15:30:17.191Z",
+        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001312/8P": {
+            "capturedAt": "2026-12-12T05:10:29.503Z",
             "json": {
                 "type": "ETA",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:39+08:00",
+                "generated_timestamp": "2026-12-12T13:10:29+08:00",
                 "data": [
                     {
                         "co": "CTB",
                         "route": "8P",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "會展站",
                         "dest_en": "Exhibition Centre Station",
-                        "eta": "2026-12-05T23:30:45+08:00",
-                        "rmk_tc": "",
-                        "eta_seq": 1,
-                        "dest_sc": "会展站",
-                        "rmk_en": "",
-                        "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
-                    },
-                    {
-                        "co": "CTB",
-                        "route": "8P",
-                        "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
-                        "dest_tc": "會展站",
-                        "dest_en": "Exhibition Centre Station",
-                        "eta": "2026-12-05T23:46:10+08:00",
+                        "eta": "2026-12-12T13:11:26+08:00",
                         "rmk_tc": "",
                         "eta_seq": 2,
-                        "dest_sc": "会展站",
+                        "dest_sc": "[會展站]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
+                        "data_timestamp": "2026-12-12T13:10:09+08:00"
                     },
                     {
                         "co": "CTB",
                         "route": "8P",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "會展站",
                         "dest_en": "Exhibition Centre Station",
-                        "eta": "2026-12-06T00:01:10+08:00",
+                        "eta": "2026-12-12T13:18:20+08:00",
                         "rmk_tc": "",
                         "eta_seq": 3,
-                        "dest_sc": "会展站",
+                        "dest_sc": "[會展站]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
+                        "data_timestamp": "2026-12-12T13:10:09+08:00"
                     }
                 ]
             }
         },
-        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001226/118": {
-            "capturedAt": "2026-12-05T15:30:17.249Z",
+        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001312/118": {
+            "capturedAt": "2026-12-12T05:10:29.729Z",
             "json": {
                 "type": "ETA",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:39+08:00",
+                "generated_timestamp": "2026-12-12T13:10:29+08:00",
                 "data": [
                     {
                         "co": "CTB",
                         "route": "118",
                         "dir": "O",
-                        "seq": 4,
-                        "stop": "001226",
+                        "seq": 3,
+                        "stop": "001312",
                         "dest_tc": "長沙灣(深旺道)",
                         "dest_en": "Cheung Sha Wan (Sham Mong Road)",
-                        "eta": "",
-                        "rmk_tc": "九巴時段",
-                        "eta_seq": 1,
-                        "dest_sc": "长沙湾(深旺道)",
-                        "rmk_en": "KMB Cycle",
-                        "rmk_sc": "九巴时段",
-                        "data_timestamp": "2026-12-05T23:29:02+08:00"
-                    },
-                    {
-                        "co": "CTB",
-                        "route": "118",
-                        "dir": "O",
-                        "seq": 4,
-                        "stop": "001226",
-                        "dest_tc": "長沙灣(深旺道)",
-                        "dest_en": "Cheung Sha Wan (Sham Mong Road)",
-                        "eta": "",
-                        "rmk_tc": "九巴時段",
+                        "eta": "2026-12-12T13:11:34+08:00",
+                        "rmk_tc": "",
                         "eta_seq": 2,
-                        "dest_sc": "长沙湾(深旺道)",
-                        "rmk_en": "KMB Cycle",
-                        "rmk_sc": "九巴时段",
-                        "data_timestamp": "2026-12-05T23:29:02+08:00"
+                        "dest_sc": "[長沙灣(深旺道)]",
+                        "rmk_en": "",
+                        "rmk_sc": "",
+                        "data_timestamp": "2026-12-12T13:10:02+08:00"
                     },
                     {
                         "co": "CTB",
                         "route": "118",
                         "dir": "O",
-                        "seq": 4,
-                        "stop": "001226",
+                        "seq": 3,
+                        "stop": "001312",
                         "dest_tc": "長沙灣(深旺道)",
                         "dest_en": "Cheung Sha Wan (Sham Mong Road)",
-                        "eta": "",
-                        "rmk_tc": "九巴時段",
+                        "eta": "2026-12-12T13:21:03+08:00",
+                        "rmk_tc": "",
                         "eta_seq": 3,
-                        "dest_sc": "长沙湾(深旺道)",
-                        "rmk_en": "KMB Cycle",
-                        "rmk_sc": "九巴时段",
-                        "data_timestamp": "2026-12-05T23:29:02+08:00"
+                        "dest_sc": "[長沙灣(深旺道)]",
+                        "rmk_en": "",
+                        "rmk_sc": "",
+                        "data_timestamp": "2026-12-12T13:10:02+08:00"
                     }
                 ]
             }
         },
-        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001226/8X": {
-            "capturedAt": "2026-12-05T15:30:17.305Z",
+        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001312/8X": {
+            "capturedAt": "2026-12-12T05:10:29.955Z",
             "json": {
                 "type": "ETA",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:39+08:00",
+                "generated_timestamp": "2026-12-12T13:10:29+08:00",
                 "data": [
                     {
                         "co": "CTB",
                         "route": "8X",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "跑馬地(上)",
                         "dest_en": "Happy Valley (Upper)",
-                        "eta": "2026-12-05T23:46:03+08:00",
+                        "eta": "2026-12-12T13:15:27+08:00",
                         "rmk_tc": "",
                         "eta_seq": 1,
-                        "dest_sc": "跑马地(上)",
+                        "dest_sc": "[跑馬地(上)]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
+                        "data_timestamp": "2026-12-12T13:10:10+08:00"
                     },
                     {
                         "co": "CTB",
                         "route": "8X",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "跑馬地(上)",
                         "dest_en": "Happy Valley (Upper)",
-                        "eta": "2026-12-06T00:05:44+08:00",
+                        "eta": "2026-12-12T13:25:25+08:00",
                         "rmk_tc": "",
                         "eta_seq": 2,
-                        "dest_sc": "跑马地(上)",
+                        "dest_sc": "[跑馬地(上)]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
+                        "data_timestamp": "2026-12-12T13:10:10+08:00"
+                    },
+                    {
+                        "co": "CTB",
+                        "route": "8X",
+                        "dir": "O",
+                        "seq": 4,
+                        "stop": "001312",
+                        "dest_tc": "跑馬地(上)",
+                        "dest_en": "Happy Valley (Upper)",
+                        "eta": "2026-12-12T13:38:07+08:00",
+                        "rmk_tc": "",
+                        "eta_seq": 3,
+                        "dest_sc": "[跑馬地(上)]",
+                        "rmk_en": "",
+                        "rmk_sc": "",
+                        "data_timestamp": "2026-12-12T13:10:10+08:00"
                     }
                 ]
             }
         },
-        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001226/82": {
-            "capturedAt": "2026-12-05T15:30:17.361Z",
+        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001312/82": {
+            "capturedAt": "2026-12-12T05:10:30.168Z",
             "json": {
                 "type": "ETA",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:40+08:00",
+                "generated_timestamp": "2026-12-12T13:10:30+08:00",
                 "data": [
                     {
                         "co": "CTB",
                         "route": "82",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "北角碼頭",
                         "dest_en": "North Point Ferry Pier",
-                        "eta": "2026-12-05T23:46:34+08:00",
+                        "eta": "2026-12-12T13:14:27+08:00",
                         "rmk_tc": "",
                         "eta_seq": 1,
-                        "dest_sc": "北角码头",
+                        "dest_sc": "[北角碼頭]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
+                        "data_timestamp": "2026-12-12T13:10:09+08:00"
                     },
                     {
                         "co": "CTB",
                         "route": "82",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "北角碼頭",
                         "dest_en": "North Point Ferry Pier",
-                        "eta": "2026-12-06T00:09:01+08:00",
+                        "eta": "2026-12-12T13:22:48+08:00",
                         "rmk_tc": "",
                         "eta_seq": 2,
-                        "dest_sc": "北角码头",
+                        "dest_sc": "[北角碼頭]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:09+08:00"
+                        "data_timestamp": "2026-12-12T13:10:09+08:00"
+                    },
+                    {
+                        "co": "CTB",
+                        "route": "82",
+                        "dir": "O",
+                        "seq": 4,
+                        "stop": "001312",
+                        "dest_tc": "北角碼頭",
+                        "dest_en": "North Point Ferry Pier",
+                        "eta": "2026-12-12T13:30:48+08:00",
+                        "rmk_tc": "",
+                        "eta_seq": 3,
+                        "dest_sc": "[北角碼頭]",
+                        "rmk_en": "",
+                        "rmk_sc": "",
+                        "data_timestamp": "2026-12-12T13:10:09+08:00"
                     }
                 ]
             }
         },
-        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001226/789": {
-            "capturedAt": "2026-12-05T15:30:17.417Z",
+        "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/001312/789": {
+            "capturedAt": "2026-12-12T05:10:30.216Z",
             "json": {
                 "type": "ETA",
                 "version": "2.0",
-                "generated_timestamp": "2026-12-05T23:29:40+08:00",
+                "generated_timestamp": "2026-12-12T13:09:50+08:00",
                 "data": [
                     {
                         "co": "CTB",
                         "route": "789",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "金鐘(樂禮街)",
                         "dest_en": "Admiralty (Rodney Street)",
-                        "eta": "2026-12-05T23:41:04+08:00",
+                        "eta": "2026-12-12T13:16:00+08:00",
                         "rmk_tc": "",
                         "eta_seq": 1,
-                        "dest_sc": "金钟(乐礼街)",
+                        "dest_sc": "[金鐘(樂禮街)]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:08+08:00"
+                        "data_timestamp": "2026-12-12T13:09:07+08:00"
                     },
                     {
                         "co": "CTB",
                         "route": "789",
                         "dir": "O",
-                        "seq": 5,
-                        "stop": "001226",
+                        "seq": 4,
+                        "stop": "001312",
                         "dest_tc": "金鐘(樂禮街)",
                         "dest_en": "Admiralty (Rodney Street)",
-                        "eta": "2026-12-06T00:05:33+08:00",
+                        "eta": "2026-12-12T13:28:00+08:00",
                         "rmk_tc": "",
                         "eta_seq": 2,
-                        "dest_sc": "金钟(乐礼街)",
+                        "dest_sc": "[金鐘(樂禮街)]",
                         "rmk_en": "",
                         "rmk_sc": "",
-                        "data_timestamp": "2026-12-05T23:29:08+08:00"
+                        "data_timestamp": "2026-12-12T13:09:07+08:00"
+                    },
+                    {
+                        "co": "CTB",
+                        "route": "789",
+                        "dir": "O",
+                        "seq": 4,
+                        "stop": "001312",
+                        "dest_tc": "金鐘(樂禮街)",
+                        "dest_en": "Admiralty (Rodney Street)",
+                        "eta": "2026-12-12T13:40:00+08:00",
+                        "rmk_tc": "",
+                        "eta_seq": 3,
+                        "dest_sc": "[金鐘(樂禮街)]",
+                        "rmk_en": "",
+                        "rmk_sc": "",
+                        "data_timestamp": "2026-12-12T13:09:07+08:00"
                     }
                 ]
             }
         },
-        "https://data.etabus.gov.hk/v1/transport/kmb/eta/906F89BBA32AEF7E/118/1": {
-            "capturedAt": "2026-12-05T15:30:17.699Z",
+        "https://data.etabus.gov.hk/v1/transport/kmb/eta/339DE84A73768EDC/118/1": {
+            "capturedAt": "2026-12-12T05:10:30.443Z",
             "json": {
                 "type": "ETA",
                 "version": "1.0",
-                "generated_timestamp": "2026-12-05T23:30:17+08:00",
+                "generated_timestamp": "2026-12-12T13:10:30+08:00",
                 "data": [
                     {
                         "co": "KMB",
                         "route": "118",
                         "dir": "I",
                         "service_type": 1,
-                        "seq": 4,
+                        "seq": 3,
                         "dest_tc": "長沙灣(深旺道)",
                         "dest_sc": "长沙湾(深旺道)",
                         "dest_en": "CHEUNG SHA WAN (SHAM MONG ROAD)",
                         "eta_seq": 1,
-                        "eta": "2026-12-05T23:30:33+08:00",
-                        "rmk_tc": "",
-                        "rmk_sc": "",
-                        "rmk_en": "",
-                        "data_timestamp": "2026-12-05T23:29:43+08:00"
+                        "eta": "2026-12-12T13:40:26+08:00",
+                        "rmk_tc": "原定班次",
+                        "rmk_sc": "原定班次",
+                        "rmk_en": "Scheduled Bus",
+                        "data_timestamp": "2026-12-12T13:09:19+08:00"
                     },
                     {
                         "co": "KMB",
                         "route": "118",
                         "dir": "I",
                         "service_type": 1,
-                        "seq": 4,
+                        "seq": 3,
                         "dest_tc": "長沙灣(深旺道)",
                         "dest_sc": "长沙湾(深旺道)",
                         "dest_en": "CHEUNG SHA WAN (SHAM MONG ROAD)",
                         "eta_seq": 2,
-                        "eta": "2026-12-05T23:46:47+08:00",
+                        "eta": "2026-12-12T13:47:26+08:00",
                         "rmk_tc": "原定班次",
                         "rmk_sc": "原定班次",
                         "rmk_en": "Scheduled Bus",
-                        "data_timestamp": "2026-12-05T23:29:43+08:00"
+                        "data_timestamp": "2026-12-12T13:09:19+08:00"
                     },
                     {
                         "co": "KMB",
                         "route": "118",
                         "dir": "I",
                         "service_type": 1,
-                        "seq": 4,
+                        "seq": 3,
                         "dest_tc": "長沙灣(深旺道)",
                         "dest_sc": "长沙湾(深旺道)",
                         "dest_en": "CHEUNG SHA WAN (SHAM MONG ROAD)",
                         "eta_seq": 3,
-                        "eta": "2026-12-06T00:03:35+08:00",
-                        "rmk_tc": "最後班次",
-                        "rmk_sc": "最后班次",
-                        "rmk_en": "Final Bus",
-                        "data_timestamp": "2026-12-05T23:29:43+08:00"
+                        "eta": "2026-12-12T13:54:26+08:00",
+                        "rmk_tc": "原定班次",
+                        "rmk_sc": "原定班次",
+                        "rmk_en": "Scheduled Bus",
+                        "data_timestamp": "2026-12-12T13:09:19+08:00"
                     }
                 ]
             }

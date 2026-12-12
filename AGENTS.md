@@ -21,6 +21,7 @@ Follow the existing four-space source convention observed in `src/types/transit.
 
 ## Screenshots
 
+- When refreshing screenshots, leave README.md unchanged unless the user explicitly requests README edits.
 - Generate published screenshots using the installed Safari app, including any browser-rendered device frame. Do not use Chrome/Chromium or treat Playwright WebKit as Safari.
 - If a prompt requests new screenshots and Safari is unavailable (for example, on Windows), refuse to generate screenshots and explain that Safari is required; do not substitute another browser.
 - Before each capture, wait for data loading, fonts and finite UI animations to finish, then allow at least three additional seconds for transparency and blur to settle. Visually review these effects and check for clipping before publishing; do not capture immediately after loading or navigation.

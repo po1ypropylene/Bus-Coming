@@ -1,8 +1,8 @@
-// Only the shared visit is needed for the additional routes in the Saved comparison.
+// Fare matching and terminal detection need each route’s complete stop sequence.
 import { writeFile } from 'node:fs/promises'
 
 const base = 'https://rt.data.gov.hk/v2/transport/citybus'
-const code = '001226'
+const code = '001312'
 const responses = {}
 const routes = []
 async function get(path) {
@@ -27,13 +27,13 @@ for (const number of ['8X', '82', '789']) {
         service: '1',
         origin: { en: route.orig_en, tc: route.orig_tc },
         destination: { en: route.dest_en, tc: route.dest_tc },
-        stops: [{ id: 'CTB:' + code, seq: Number(visits[index].seq) }],
+        stops: visits.map(({ stop, seq }) => ({ id: 'CTB:' + stop, seq: Number(seq) })),
     })
 }
 for (const number of ['8P', '118', ...routes.map((route) => route.number)])
     await get(`eta/CTB/${code}/${number}`)
-// Joint route 118 also requests the matching KMB visit at Fu Shing Court.
-await get('https://data.etabus.gov.hk/v1/transport/kmb/eta/906F89BBA32AEF7E/118/1')
+// Joint route 118 also requests the matching KMB visit at Hiu Tsui Street.
+await get('https://data.etabus.gov.hk/v1/transport/kmb/eta/339DE84A73768EDC/118/1')
 await writeFile(
     'scripts/fixtures/readme-stop.json',
     JSON.stringify(

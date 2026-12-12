@@ -97,6 +97,10 @@ test('the comparison shows through services with recorded departures at the save
     assert.ok(shared.routes.length >= 2)
     for (const route of shared.routes) {
         const visits = shared.responses[`${base}/route-stop/CTB/${route.number}/outbound`].json.data
+        assert.deepEqual(
+            route.stops,
+            visits.map(({ stop, seq }) => ({ id: 'CTB:' + stop, seq: Number(seq) })),
+        )
         const position = visits.findIndex((visit) => visit.stop === code)
         assert.ok(position > 0 && position < visits.length - 1)
         const predictions = shared.responses[`${base}/eta/CTB/${code}/${route.number}`].json.data

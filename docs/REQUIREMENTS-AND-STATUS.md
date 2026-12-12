@@ -175,9 +175,11 @@ Version 1.6.0 passed the production build, lint, formatting, 157 unit tests and 
 
 Version 1.5.2 fades scrolling content behind the glass and keeps the area below the tab bar clear. Chromium and mobile WebKit pixel tests verify that changing the underlying content leaves the entire bottom strip unchanged in both appearances. Mid-route checks cover hidden tap targets at phone and desktop widths. The Saved regression adds six bookmarks, checks the bottom strip midway and at the end, and verifies the return position. All 156 unit tests and 121 browser cases passed, with the Chromium-only Lighthouse check skipped on WebKit.
 
-The four README screenshots were refreshed on 4 December 2026 using desktop Safari 27.2 for the app and device
-frame. The capture replayed transit and ETA fixtures from 17 October and Citybus variant fixtures from 23 October
-in the page and worker. The previews use a simulated 393×852 CSS pixel phone viewport and publish 1533×2904 PNGs.
-All four images were reviewed on white, dark and checkerboard backgrounds after catalogue loading, fonts, finite
-animations and a three-second settling delay. Safari reported active navigation backdrop blur in both appearances.
-All four geometry and transparency tests passed.
+The six README screenshots use desktop Safari 27.2 for the app and simulated iPhone frame.
+The page and workers replay operator responses recorded on 12 December 2026, including a separate
+set of predictions for selected routes at Hiu Tsui Street. The fare manifest returned HTTP 404 during
+capture, so the replay preserves that response. The viewport and usable area both measured 393×852
+CSS pixels. Each published PNG measures 1533×2904 pixels.
+All six images were reviewed on light, dark and checkerboard backgrounds after loading, font and
+animation readiness and a three-second settling delay. Safari reported active backdrop blur in both
+appearances. All five README image tests passed.

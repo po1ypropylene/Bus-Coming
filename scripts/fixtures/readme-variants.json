@@ -1,25 +1,25 @@
 {
-    "capturedAt": "2026-12-05T15:31:51.394Z",
+    "capturedAt": "2026-12-12T04:57:28.155Z",
     "sources": [
         {
             "url": "https://static.data.gov.hk/td/pt-headway-en/gtfs.zip",
-            "capturedAt": "2026-12-05T15:31:46.305Z",
-            "lastModified": "Fri, 04 Dec 2026 16:03:47 GMT"
+            "capturedAt": "2026-12-12T04:57:22.408Z",
+            "lastModified": "Tue, 08 Dec 2026 08:04:37 GMT"
         },
         {
             "url": "https://static.data.gov.hk/td/pt-headway-tc/routes.txt",
-            "capturedAt": "2026-12-05T15:31:46.518Z",
-            "lastModified": "Fri, 04 Dec 2026 16:03:55 GMT"
+            "capturedAt": "2026-12-12T04:57:22.599Z",
+            "lastModified": "Tue, 08 Dec 2026 08:04:46 GMT"
         },
         {
             "url": "https://static.data.gov.hk/td/pt-headway-tc/stops.txt",
-            "capturedAt": "2026-12-05T15:31:46.464Z",
-            "lastModified": "Fri, 04 Dec 2026 16:03:55 GMT"
+            "capturedAt": "2026-12-12T04:57:22.549Z",
+            "lastModified": "Tue, 08 Dec 2026 08:04:46 GMT"
         }
     ],
     "catalog": {
         "schema": 1,
-        "updatedAt": 1796484711360,
+        "updatedAt": 1797051448122,
         "variants": [
             {
                 "id": "TD:1634:419735117",

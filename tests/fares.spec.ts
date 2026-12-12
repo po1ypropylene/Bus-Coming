@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { test, expect } from './test'
 import { openStop, route, seed, stop } from './fixtures'
 import { navigateTab } from './navigation'
@@ -75,4 +76,52 @@ test('an unavailable fare snapshot leaves the ETA and original comparison column
     await page.getByRole('button', { name: 'Other routes at this stop' }).click()
     await expect(page.locator('.other-routes th[scope=col]')).toHaveCount(3)
     await expect(page.locator('.other-routes tbody tr')).toHaveCount(1)
+})
+
+test('refreshes published fares and preserves the verified edition across corruption and offline reload', async ({
+    page,
+    context,
+}) => {
+    const raw =
+        '2026-12-12\n20270101\nKMB:1A:O:1\tABC,ABC\t1:9.5\nCTB:2:O:1\t01,02\t1:5\nNLB:1\t1,2\t1:5\t1:7\nTD:2\t1,2\t1:5'
+    let corrupt = false
+    let requests = 0
+    await context.route('**/catalog/citybus/fares/**', async (req) => {
+        const body = JSON.stringify({
+            raw: corrupt ? raw.replace('9.5', '9.6') : raw,
+            effectiveFrom: 1,
+        })
+        const sha256 = createHash('sha256').update(body).digest('hex')
+        if (req.request().url().endsWith('manifest.json')) {
+            requests++
+            await req.fulfill({
+                json: {
+                    schemaVersion: 1,
+                    updatedAt: Date.now(),
+                    file: 'snapshot-' + sha256 + '.json',
+                    sha256,
+                    bytes: Buffer.byteLength(body),
+                },
+            })
+        } else await req.fulfill({ body: corrupt ? body.replace('9.6', '9.9') : body })
+    })
+    await context.route('https://data.etabus.gov.hk/**', (req) => req.abort())
+    await context.route('https://rt.data.gov.hk/**', (req) => req.abort())
+    await seed(page, 2, {
+        route: { ...route, stops: [1, 2].map((seq) => ({ id: stop.id, seq })) },
+        stop,
+    })
+    await navigateTab(page, 'Settings')
+    await expect(page.getByText(/Fare data as of 2026-12-12/)).toBeVisible()
+    corrupt = true
+    await page.getByRole('button', { name: 'Refresh route data' }).click()
+    await expect(page.getByText(/Could not refresh fares/)).toBeVisible()
+    expect(requests).toBe(2)
+    await page.reload()
+    await navigateTab(page, 'Routes')
+    await page.getByRole('button', { name: '1', exact: true }).click()
+    await page.getByRole('button', { name: 'A', exact: true }).click()
+    await page.locator('.route-row').click()
+    await expect(page.locator('.fare-summary')).toHaveText('Fare $9.5 (flat)')
+    expect(requests).toBe(2)
 })

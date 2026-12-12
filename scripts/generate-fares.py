@@ -1,6 +1,7 @@
 """Build the offline fare snapshot and a per-itinerary coverage audit from public data."""
 import argparse
 import csv
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
@@ -193,11 +194,11 @@ def supplement(prices, ids, row):
         return row["reason"]
 
 
-def generate(root, output, audit):
+def generate(root, output, audit, online=False):
     date, families, variants = td_patterns(root)
     extras = {}
     # Recheck operator prices before carrying them to another TD edition.
-    if date == "2026-12-08":
+    if online or date == "2026-12-08":
         with Path(__file__).with_name("operator-fares.csv").open() as file:
             extras = {row["identity"]: row for row in csv.DictReader(file)}
     holidays = read(root / "holidays.json")["vcalendar"][0]["vevent"]
@@ -225,6 +226,7 @@ def generate(root, output, audit):
     links = defaultdict(list)
     for r in read(root / "kmblinks.json")["data"]:
         links[r["route"], r["bound"], r["service_type"]].append((int(r["seq"]), r["stop"]))
+    pending = []
     def process(provider, number, key, visits, coords):
         visits.sort()
         if not visits:
@@ -234,7 +236,10 @@ def generate(root, output, audit):
             raise ValueError(f"Non-contiguous operator sequences: {key}")
         ids = [code for _, code in visits]
         prices = match_operator(provider, [coords.get(c) for c in ids], families[provider, number])
-        reviewed_gap = supplement(prices, ids, extras.get(key))
+        if online and None in prices:
+            pending.append((provider, number, key, ids, prices))
+            return
+        reviewed_gap = supplement(prices, ids, extras.get(key)) if not online else None
         reason = "unmatched operator visits" if families[provider, number] else "no TD operator/number record"
         emit(provider, number, key, ids, prices, reason=reviewed_gap or reason)
     for r in read(root / "kmbroutes.json")["data"]:
@@ -244,12 +249,32 @@ def generate(root, output, audit):
     city_stops = {code: Stop(code, *coords) for code, coords in read(root / "city-coordinates.json").items()}
     for r in read(root / "ctbroutes.json")["data"]:
         number = r["route"]
-        if number == "50K" and r["orig_en"] == "Tuen Mun Station" and r["dest_en"] == "Castle Peak Hospital":
+        if number == "50K" and r.get("orig_en") == "Tuen Mun Station" and r["dest_en"] == "Castle Peak Hospital":
             continue  # Citybus E202601564a03, 5 December 2026 only
         for direction in ["outbound", "inbound"]:
             visits = read(root / "ctb" / f"{number}-{direction}.json")["data"]
             process("CTB", number, f"CTB:{number}:{direction[0].upper()}:1",
                     [(int(s["seq"]), s["stop"]) for s in visits], city_stops)
+    if online:
+        from operator_fares import city_paths, city_prices, kmb_prices
+
+        # Group by number so both Citybus bounds share one search session.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            city = {n: pool.submit(city_paths, n) for n in sorted({n for p, n, *_ in pending if p == "CTB"})}
+            kmb = {k: pool.submit(kmb_prices, k, [kmb_stops[c].name if c in kmb_stops else "" for c in ids])
+                   for p, n, k, ids, _ in pending if p == "KMB" and not n.startswith(("PN", "PB"))}
+            for provider, number, key, ids, prices in pending:
+                if provider == "KMB" and key not in kmb:
+                    # Pet tour ticket notices supersede placeholder stop prices.
+                    supplement(prices, ids, extras.get(key))
+                else:
+                    values = (kmb[key].result() if provider == "KMB" else
+                              city_prices(key.split(":")[2], ids, city[number].result()))
+                    for i, value in enumerate(values):
+                        if prices[i] is None and value is not None:
+                            prices[i] = value
+                emit(provider, number, key, ids, prices, reason="no verified boarding price")
+
     for r in read(root / "nlbroutes.json")["routes"]:
         visits = read(root / "nlb" / f"{r['routeId']}.json")["stops"]
         def price(stop, field):
@@ -257,7 +282,7 @@ def generate(root, output, audit):
             return None if v is None or v == "" else float(v)
         emit("NLB", r["routeNo"], "NLB:" + str(r["routeId"]), [str(s["stopId"]) for s in visits],
              [price(s, "fare") for s in visits[:-1]], [price(s, "fareHoliday") for s in visits[:-1]])
-    if extras:
+    if extras and not online:
         # Older offline KMB catalogues remain usable until their next refresh.
         current = {line.rsplit("\t", 1)[0] for line in lines}
         for row in Path(__file__).with_name("previous-fares.tsv").read_text().splitlines():
@@ -274,5 +299,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("directory", "output", "audit"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--online", action="store_true")
     args = parser.parse_args()
-    generate(args.directory, args.output, args.audit)
+    generate(args.directory, args.output, args.audit, args.online)

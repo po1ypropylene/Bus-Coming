@@ -28,6 +28,10 @@ Citybus offers a Liquid Glass timetable variant menu only for multiple distinct,
 
 ## Boarding fares
 
+The [weekly publisher](CITYBUS-SNAPSHOTS.md) schedules route data for Monday 05:00 and fares
+for Monday 06:00 Hong Kong time. Settings → Refresh route data checks both. The last verified
+fare table remains usable during refresh and after failure, with a bundled fallback on first use.
+
 The 12 December 2026 audit covered 2,341 nonempty operator itineraries. The snapshot has a price
 or published range at all 34,368 KMB/Long Win visits, 16,718 of 16,751 Citybus visits and all
 1,395 NLB visits before the terminus. The remaining 33 Citybus visits comprise 27 alighting-only
@@ -109,6 +113,14 @@ current TD catalogue, never trusted from backups or persisted as membership. A b
 no longer exists shows unavailable and asks the user to save it again. App updates preserve localStorage and IndexedDB.
 
 ## Limits and verification
+
+Version 1.11.0 passed build, formatting, lint, 179 unit tests, toolchain checks, the Citybus
+publisher fixtures and nine Python tests. The app, shared catalogue and fare suites passed 52
+cases in Chromium and simulated mobile WebKit, including retention after a bad checksum and
+reload. Production offline and update smoke checks passed in both engines. A 12 December
+local run of the weekly fare publisher used the live route manifest, TD and operator sources,
+produced 3,197 fare rows and passed checksum and coverage checks. No publication was made.
+The first scheduled production run, January prices and physical iPhone behavior remain unverified.
 
 Version 1.10.3 passed build, lint, formatting, 177 unit tests, toolchain checks and four fare
 publisher tests. Regeneration reproduced both output files byte for byte. Eight fare and Citybus

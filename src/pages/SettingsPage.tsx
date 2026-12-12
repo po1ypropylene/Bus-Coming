@@ -17,6 +17,7 @@ export function SettingsPage() {
     const {
         appUpdate,
         fareCatalog,
+        fareError,
         t,
         tc,
         user,
@@ -125,6 +126,7 @@ export function SettingsPage() {
                         </label>
                         {user.showFares !== false && (
                             <p className="setting-description">
+                                {fareError && <>{t.fareError} </>}
                                 {t.fareDate} {fareCatalog.date} ·{' '}
                                 <a href="https://data.gov.hk/en-data/dataset/hk-td-tis_14-routes-fares-xml">
                                     {tc ? '運輸署' : 'Transport Department'}

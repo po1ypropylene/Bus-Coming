@@ -1,3 +1,4 @@
+import { publicationDue } from './schedule'
 import { db } from '../../storage/catalogDb'
 import { type CatalogEvent, type Progress, type Provider, WEEK } from '../../types/transit'
 import { makeSnapshot } from '../../utils/transit'
@@ -22,7 +23,7 @@ export async function download(
     const database = await db()
     try {
         const previous = await database.get('snapshots', provider)
-        if (!force && previous && Date.now() - previous.updatedAt < WEEK) return
+        if (!force && previous && !publicationDue(previous.updatedAt, 5)) return
         const sharedUrl = import.meta.env.VITE_CITYBUS_CATALOG_URL
         if (provider === 'CTB' && sharedUrl) {
             progress(provider, 0, 2)

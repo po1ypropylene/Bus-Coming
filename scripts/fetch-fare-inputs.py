@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -12,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--citybus-manifest", help="Optional published operator snapshot for stop coordinates")
+    parser.add_argument("--citybus-snapshot", type=Path, help="Verified local Citybus catalogue")
     args = parser.parse_args()
     root = args.directory
     root.mkdir(parents=True, exist_ok=True)
@@ -38,14 +40,38 @@ def main():
         download(filename + ".json", kmb + endpoint)
     routes = read("nlbroutes.json", nlb + "route.php?action=list")["routes"]
     jobs = [(f"nlb/{r['routeId']}.json", nlb + f"stop.php?action=list&routeId={int(r['routeId'])}") for r in routes]
-    city = read("ctbroutes.json", ctb + "route/CTB")["data"]
-    jobs.extend((f"ctb/{r['route']}-{d}.json", ctb + "route-stop/CTB/" + quote(r["route"], safe="") + "/" + d)
-                for r in city for d in ["outbound", "inbound"])
+    if args.citybus_snapshot:
+        # Price the exact weekly paths the app downloads, including leading zeros and loops.
+        snapshot = json.loads(args.citybus_snapshot.read_bytes())
+        routes = {}
+        (root / "ctb").mkdir(exist_ok=True)
+        for route in snapshot["routes"]:
+            number = route["number"]
+            if not re.fullmatch("[A-Z0-9-]+", number):
+                raise ValueError("Invalid Citybus route")
+            direction = "outbound" if route["bound"] == "O" else "inbound"
+            routes[number] = {"route": number}
+            data = [{"seq": s["seq"], "stop": s["id"][4:]} for s in route["stops"]]
+            (root / "ctb" / f"{number}-{direction}.json").write_text(json.dumps({"data": data}))
+        for number in routes:
+            for direction in ["outbound", "inbound"]:
+                target = root / "ctb" / f"{number}-{direction}.json"
+                if not target.exists():
+                    target.write_text('{"data":[]}')
+        (root / "ctbroutes.json").write_text(json.dumps({"data": list(routes.values())}))
+        known = {s["code"]: [s["lat"], s["lng"], s["name"]["en"]] for s in snapshot["stops"].values()}
+        (root / "city-coordinates.json").write_text(json.dumps(known))
+    else:
+        city = read("ctbroutes.json", ctb + "route/CTB")["data"]
+        jobs.extend((f"ctb/{r['route']}-{d}.json", ctb + "route-stop/CTB/" + quote(r["route"], safe="") + "/" + d)
+                    for r in city for d in ["outbound", "inbound"])
     def fetch(job):
         download(*job)
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(fetch, jobs))
 
+    if args.citybus_snapshot:
+        return
     known = {}
     if args.citybus_manifest:
         manifest = read("manifest.json", args.citybus_manifest)

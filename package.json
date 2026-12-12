@@ -1,7 +1,7 @@
 {
     "name": "bus-coming",
     "private": true,
-    "version": "1.10.3",
+    "version": "1.11.0",
     "type": "module",
     "engines": {
         "node": "^22.19.0 || >=24.11.0"
@@ -18,7 +18,8 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "test:offline": "npm run build && node scripts/offline-smoke.mjs",
-        "catalog:generate": "vite build --config scripts/citybus-tools.config.ts && node .catalog-tools/generate-citybus.mjs",
+        "catalog:generate": "vite build --config scripts/citybus-tools.config.ts && node .catalog-tools/generate-citybus.mjs && python3 scripts/publish_fares.py --retain-fares",
+        "fares:generate": "python3 scripts/publish_fares.py",
         "catalog:deploy": "wrangler deploy --config cloudflare/citybus.wrangler.jsonc",
         "catalog:test": "vite build --config scripts/citybus-tools.config.ts && node scripts/test-citybus-publisher.mjs",
         "typecheck": "tsc -b",

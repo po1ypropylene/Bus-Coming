@@ -18,7 +18,9 @@ import { useFares } from './useFares'
 export function useAppController() {
     const appUpdate = useAppUpdate()
     const {
+        fareError,
         snapshots,
+        fareCache,
         catalogs,
         variantCatalog,
         variantError,
@@ -30,7 +32,7 @@ export function useAppController() {
         refresh,
     } = useCatalog()
     const { user, saveError, updateUser } = useUserData()
-    const fareCatalog = useFares()
+    const fareCatalog = useFares(fareCache)
     useTheme(user.appearance)
     const navigation = useRouteNavigation()
     const { tab, selectedRoute } = navigation
@@ -105,6 +107,7 @@ export function useAppController() {
         variantError,
         jointCatalog,
         jointError,
+        fareError,
         snapshots,
         progress,
         busy,

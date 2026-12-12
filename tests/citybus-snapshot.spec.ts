@@ -42,7 +42,7 @@ test('first launch downloads shared Citybus data and preserves it across offline
     const sha256 = createHash('sha256').update(body).digest('hex')
     let payloadRequests = 0
     let officialRequests = 0
-    await context.route('**/catalog/citybus/**', async (req) => {
+    await context.route('**/catalog/citybus/*', async (req) => {
         if (req.request().url().endsWith('/manifest.json')) {
             await req.fulfill({
                 json: {
@@ -74,7 +74,7 @@ test('first launch downloads shared Citybus data and preserves it across offline
     expect(payloadRequests).toBe(1)
     expect(officialRequests).toBe(0)
     // Block all external data while leaving the dev shell reachable; production offline is checked separately.
-    await context.route('**/catalog/citybus/**', (req) => req.abort())
+    await context.route('**/catalog/citybus/*', (req) => req.abort())
     // Simulate an older cached build that still listed the one-day service.
     await page.evaluate(
         async ({ expired, route, stop, updatedAt }) => {

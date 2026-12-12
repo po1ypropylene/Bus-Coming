@@ -102,6 +102,8 @@ export interface RouteDetails {
 }
 
 export type CatalogEvent =
+    | { type: 'fares'; cache: import('../services/fares/download').FareCache }
+    | { type: 'fareError' }
     | { type: 'snapshot'; snapshot: Snapshot }
     | { type: 'catalog'; catalog: RouteCatalog }
     | { type: 'progress'; progress: Progress }

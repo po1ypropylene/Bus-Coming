@@ -1,10 +1,16 @@
-name: Refresh Citybus catalogue
+name: Refresh route and fare catalogues
 
 on:
     schedule:
-        # Sunday 03:23 Hong Kong time (Saturday 19:23 UTC).
-        - cron: '23 19 * * 6'
+        # Monday 05:00 and 06:00 Hong Kong time, respectively.
+        - cron: '0 21 * * 0'
+        - cron: '0 22 * * 0'
     workflow_dispatch:
+        inputs:
+            catalogue:
+                type: choice
+                options: [routes, fares]
+                default: routes
 
 permissions:
     contents: read
@@ -18,19 +24,34 @@ jobs:
         if: vars.CITYBUS_PUBLISH_ENABLED == 'true'
         runs-on: ubuntu-latest
         timeout-minutes: 90
+        env:
+            CITYBUS_PREVIOUS_MANIFEST_URL: ${{ vars.CITYBUS_MANIFEST_URL }}
+            FARES: ${{ github.event.schedule == '0 22 * * 0' || inputs.catalogue == 'fares' }}
         steps:
             - uses: actions/checkout@v4
             - uses: actions/setup-node@v4
               with:
                   node-version: '22'
                   cache: npm
+            - name: Require the shared host for scheduled publications
+              if: github.event_name == 'schedule'
+              run: test -n "$CITYBUS_PREVIOUS_MANIFEST_URL"
             - run: npm ci
             - run: npm test
             - run: npm run catalog:test
-            - name: Generate and validate complete snapshot
+            - run: python3 scripts/test_generate_fares.py
+            - run: python3 scripts/test_publish_fares.py
+            - name: Refresh routes and retain published fares
+              if: env.FARES != 'true'
               run: npm run catalog:generate
-              env:
-                  CITYBUS_PREVIOUS_MANIFEST_URL: ${{ vars.CITYBUS_MANIFEST_URL }}
+            - name: Refresh fares and retain published routes
+              if: env.FARES == 'true'
+              run: |
+                  for attempt in 1 2 3; do
+                      npm run fares:generate && exit 0
+                      if [ "$attempt" = 3 ]; then exit 1; fi
+                      sleep 120
+                  done
             - name: Publish static assets
               run: npm run catalog:deploy
               env:

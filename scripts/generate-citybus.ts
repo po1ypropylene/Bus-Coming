@@ -79,13 +79,7 @@ await writeFile(join(stagingDir, manifest.file), body)
 await writeFile(join(stagingDir, 'manifest.json'), JSON.stringify(manifest))
 await writeFile(
     join(stagingDir, '_headers'),
-    `/*
-  Access-Control-Allow-Origin: *
-  X-Content-Type-Options: nosniff
-  Cache-Control: public, max-age=0, must-revalidate
-/snapshot-*.json
-  Cache-Control: public, max-age=31536000, immutable
-`,
+    await readFile(join(import.meta.dirname, '../scripts/catalog-headers.txt')),
 )
 // Retain the previous generation for clients that read its manifest during deployment.
 const previousUrl = process.env.CITYBUS_PREVIOUS_MANIFEST_URL
@@ -109,6 +103,14 @@ if (previousUrl) {
         )
             throw new Error('Previous snapshot checksum mismatch')
         await writeFile(join(stagingDir, previous.file), bytes)
+        await writeFile(
+            join(stagingDir, 'manifest.json'),
+            JSON.stringify({
+                ...manifest,
+                previousFile: previous.file,
+                fareHash: previous.fareHash,
+            }),
+        )
     }
 }
 await rm(outputDir, { recursive: true, force: true })

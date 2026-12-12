@@ -9,6 +9,7 @@ export interface CitybusManifest {
     file: string
     sha256: string
     bytes: number
+    fareHash?: string
 }
 
 export function validateManifest(input: unknown): CitybusManifest {
@@ -117,13 +118,18 @@ export async function fetchCitybusSnapshot(
     if (Date.now() - manifest.updatedAt >= WEEK)
         throw new Error('Shared Citybus snapshot is overdue')
     if (previous && previous.updatedAt >= manifest.updatedAt) return previous
+    const data = await fetchVerifiedBytes(manifestUrl, manifest)
+    return validateCitybusSnapshot(JSON.parse(new TextDecoder().decode(data)), manifest.updatedAt)
+}
+
+export async function fetchVerifiedBytes(manifestUrl: string, manifest: CitybusManifest) {
     const payload = await fetch(new URL(manifest.file, new URL(manifestUrl, location.href)), {
         signal: AbortSignal.timeout(30000),
     })
-    if (!payload.ok) throw new Error(`Citybus snapshot HTTP ${payload.status}`)
+    if (!payload.ok) throw new Error(`Snapshot HTTP ${payload.status}`)
     // Bound memory even if a broken host returns an oversized or HTML fallback response.
     const reader = payload.body?.getReader()
-    if (!reader) throw new Error('Missing Citybus snapshot body')
+    if (!reader) throw new Error('Missing snapshot body')
     const chunks: Uint8Array[] = []
     let bytes = 0
     try {
@@ -131,13 +137,13 @@ export async function fetchCitybusSnapshot(
             const { done, value } = await reader.read()
             if (done) break
             bytes += value.byteLength
-            if (bytes > manifest.bytes) throw new Error('Citybus snapshot size mismatch')
+            if (bytes > manifest.bytes) throw new Error('Snapshot size mismatch')
             chunks.push(value)
         }
     } finally {
         await reader.cancel()
     }
-    if (bytes !== manifest.bytes) throw new Error('Citybus snapshot size mismatch')
+    if (bytes !== manifest.bytes) throw new Error('Snapshot size mismatch')
     const data = new Uint8Array(bytes)
     let offset = 0
     for (const chunk of chunks) {
@@ -148,6 +154,6 @@ export async function fetchCitybusSnapshot(
     const hash = [...new Uint8Array(digest)]
         .map((byte) => byte.toString(16).padStart(2, '0'))
         .join('')
-    if (hash !== manifest.sha256) throw new Error('Citybus snapshot checksum mismatch')
-    return validateCitybusSnapshot(JSON.parse(new TextDecoder().decode(data)), manifest.updatedAt)
+    if (hash !== manifest.sha256) throw new Error('Snapshot checksum mismatch')
+    return data
 }

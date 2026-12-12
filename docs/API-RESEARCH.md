@@ -147,6 +147,19 @@ for cached 278P and 288B itineraries from 11 December.
   Tuen Mun Station–Castle Peak Hospital shuttle to 5 December. Review the endpoint exclusion
   in the catalogue and generator if the operator announces another run.
 
+### Weekly fare inputs
+
+The [shared data publisher](CITYBUS-SNAPSHOTS.md#fare-publication-and-offline-recovery) runs the
+generator with `--online`. It uses the exact published Citybus stop lists and fetches KMB and
+NLB lists afresh. For unmatched KMB visits it verifies bound, service, ordered stop names and
+length against the operator stop table. Citybus route search uses a session per route number
+and joins adult fares by bound and stop ID with checks for repeated visits and conflicting
+prices. The historical supplement is used only for the manually reviewed PB and PN ticket
+exceptions on exact itineraries. Recheck these when ticket notices change. New ordinary prices
+come from published tables. The [3 January 2027 increase](https://www.info.gov.hk/gia/general/202612/08/P2026120800385.htm)
+is a weighted average and cannot determine individual sections. The bundled edition and the CSV
+below remain a dated baseline independent of the weekly releases.
+
 ### Network audit and reproduction
 
 The [coverage CSV](FARE-COVERAGE.csv) records each checked operator itinerary, TD Citybus path,

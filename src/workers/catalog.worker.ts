@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { downloadFares } from '../services/fares/download'
 import { download } from '../services/catalog/download'
 import { downloadJointCatalog } from '../services/joint/catalog'
 import { downloadVariantCatalog } from '../services/variants/catalog'
@@ -9,6 +10,9 @@ self.onmessage = async (event: MessageEvent<{ force: boolean }>) => {
     if (busy) return
     busy = true
     await Promise.all([
+        downloadFares(event.data.force, (message) => self.postMessage(message)).catch(() =>
+            self.postMessage({ type: 'fareError' }),
+        ),
         downloadVariantCatalog(event.data.force, (message) => self.postMessage(message)).catch(() =>
             self.postMessage({ type: 'variantsError' }),
         ),

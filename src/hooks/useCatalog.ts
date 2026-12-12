@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { FareCache } from '../services/fares/download'
 import { db, restoreCatalogs } from '../storage/catalogDb'
 import { cachedVariantCatalog, VARIANT_CACHE_KEY } from '../services/variants/catalog'
 import type { VariantCatalog } from '../services/variants/types'
@@ -6,6 +7,8 @@ import { cachedJointCatalog, JOINT_CACHE_KEY } from '../services/joint/catalog'
 import type { CatalogEvent, JointCatalog, Progress, RouteCatalog, Snapshot } from '../types/transit'
 
 export function useCatalog() {
+    const [fareCache, setFareCache] = useState<FareCache>()
+    const [fareError, setFareError] = useState(false)
     const [variantCatalog, setVariantCatalog] = useState<VariantCatalog | null>(null)
     const [variantError, setVariantError] = useState(false)
     const [jointCatalog, setJointCatalog] = useState<JointCatalog | null>(null)
@@ -30,6 +33,11 @@ export function useCatalog() {
         worker.current = instance
         instance.onmessage = (event) => {
             const data = event.data as CatalogEvent
+            if (data.type === 'fares') {
+                setFareCache((old) => (old?.hash === data.cache.hash ? old : data.cache))
+                setFareError(false)
+            }
+            if (data.type === 'fareError') setFareError(true)
             if (data.type === 'variants') {
                 setVariantCatalog(data.catalog)
                 setVariantError(false)
@@ -101,6 +109,8 @@ export function useCatalog() {
         }
     }, [refresh])
     return {
+        fareCache,
+        fareError,
         variantCatalog,
         variantError,
         jointCatalog,

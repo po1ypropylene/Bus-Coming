@@ -9,13 +9,7 @@ from pathlib import Path
 from urllib.parse import quote, urljoin
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("--citybus-manifest", help="Optional published operator snapshot for stop coordinates")
-    parser.add_argument("--citybus-snapshot", type=Path, help="Verified local Citybus catalogue")
-    args = parser.parse_args()
-    root = args.directory
+def fetch_inputs(root, citybus_snapshot=None, citybus_manifest=None):
     root.mkdir(parents=True, exist_ok=True)
 
     def download(name, url):
@@ -40,9 +34,9 @@ def main():
         download(filename + ".json", kmb + endpoint)
     routes = read("nlbroutes.json", nlb + "route.php?action=list")["routes"]
     jobs = [(f"nlb/{r['routeId']}.json", nlb + f"stop.php?action=list&routeId={int(r['routeId'])}") for r in routes]
-    if args.citybus_snapshot:
+    if citybus_snapshot:
         # Price the exact weekly paths the app downloads, including leading zeros and loops.
-        snapshot = json.loads(args.citybus_snapshot.read_bytes())
+        snapshot = json.loads(citybus_snapshot.read_bytes())
         routes = {}
         (root / "ctb").mkdir(exist_ok=True)
         for route in snapshot["routes"]:
@@ -70,12 +64,12 @@ def main():
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(fetch, jobs))
 
-    if args.citybus_snapshot:
+    if citybus_snapshot:
         return
     known = {}
-    if args.citybus_manifest:
-        manifest = read("manifest.json", args.citybus_manifest)
-        snapshot = download("city.json", urljoin(args.citybus_manifest, manifest["file"]))
+    if citybus_manifest:
+        manifest = read("manifest.json", citybus_manifest)
+        snapshot = download("city.json", urljoin(citybus_manifest, manifest["file"]))
         if hashlib.sha256(snapshot.read_bytes()).hexdigest() != manifest["sha256"]:
             raise ValueError("Citybus snapshot checksum mismatch")
         known = {s["code"]: [s["lat"], s["lng"], s["name"]["en"]] for s in json.loads(snapshot.read_bytes())["stops"].values()}
@@ -89,4 +83,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--citybus-manifest", help="Optional published operator snapshot for stop coordinates")
+    parser.add_argument("--citybus-snapshot", type=Path, help="Verified local Citybus catalogue")
+    args = parser.parse_args()
+    fetch_inputs(args.directory, args.citybus_snapshot, args.citybus_manifest)

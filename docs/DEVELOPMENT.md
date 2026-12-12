@@ -23,18 +23,28 @@ Follow the version policy in [AGENTS.md](../AGENTS.md). Vite injects the package
 
 ## Verification
 
-Run formatting, lint, unit tests, build and relevant Playwright checks. Vite development alone does not type-check or register a service worker. For startup, persistence or offline changes run `npm run test:offline`. After version/update wiring changes also run `node scripts/update-smoke.mjs` against the rebuilt app.
+Run formatting, lint, unit tests, build and relevant Playwright checks. Vite development alone does not type-check or register a service worker. For startup, persistence or offline changes run `npm run test:offline`. After version/update wiring changes also run `node scripts/checks/update-smoke.mjs` against the rebuilt app.
 
-Oxlint owns TypeScript lint rules. ESLint checks React, formatting and remaining core rules. `npm test` includes toolchain probes. Keep fixture-backed browser tests independent of live operators. Record current verification and outstanding device checks in the status document.
+Oxlint owns TypeScript lint rules. ESLint checks React, formatting and remaining core rules. `npm test` runs the app unit tests. The publisher workflow runs `npm run typecheck` and `npm run lint` separately. Keep fixture-backed browser tests independent of live operators. Record current verification and outstanding device checks in the status document.
 
 When updating dependencies, verify a clean `npm ci`. The Cloudflare SDK override uses the current FormData implementation to avoid its deprecated DOMException shim. Workbox uses the maintained glob API. Check the publisher and the production precache after changing either override. npm pins install scripts for esbuild and workerd; fsevents ships its macOS binary.
 
+## Maintenance scripts
+
+Run commands from the repository root. Use Python 3.11+ for standalone data tasks. Node scripts use the project's Vite modules, Node fetch fixtures, Playwright browsers or Sharp image processing.
+
+- `scripts/catalog/` builds route and fare releases. Run `npm run catalog:test` for both publishers, including the Python fare suites.
+- `scripts/checks/` contains the [operator audits](API-RESEARCH.md) and production browser checks.
+- `scripts/images/` contains the Safari renderer, fixtures and icon generator. Run `npm run icons` after changing the favicon SVG.
+
+Run `python3 -m unittest discover -s tests` to replay the audit and capture tools against recorded operator responses.
+
 ## Published screenshots
 
-Use installed macOS Safari for both the app and device frame. With Safari remote automation enabled, run `/usr/bin/safaridriver -p 4444` and `npm run dev -- --host 127.0.0.1 --port 4174` in separate terminals, then `node scripts/render-readme.mjs`. Restore the previous automation setting afterward.
+Use installed macOS Safari for both the app and device frame. With Safari remote automation enabled, run `/usr/bin/safaridriver -p 4444` and `npm run dev -- --host 127.0.0.1 --port 4174` in separate terminals, then `node scripts/images/render-readme.mjs`. Restore the previous automation setting afterward.
 
-Fresh public operator data may be collected for screenshots. Save dated responses and replay them in the isolated page and workers so the display stays consistent during capture. Refresh the base fixtures with `node scripts/capture-readme-data.mjs` and `node scripts/capture-readme-variants.mjs`. The frame and safe areas simulate a phone on desktop Safari.
+Fresh public operator data may be collected for screenshots. Save dated responses and replay them in the isolated page and workers so the display stays consistent during capture. Refresh the base fixtures with `python3 scripts/images/capture.py transit` and `node scripts/images/capture-readme-variants.mjs`. The frame and safe areas simulate a phone on desktop Safari.
 
-The light Saved example uses a separate replay clock for Hiu Tsui Street, an intermediate stop on 8P. Refresh its predictions with `node scripts/capture-readme-stop.mjs`. Render just this view with `node scripts/render-readme.mjs --comparison-only`. This targeted fixture includes full stop sequences for fare matching on selected additional routes and both operators for 118. It illustrates the comparison table and is not a complete timetable. The remaining images use the base transit fixture. The light route example shows the open 8P variant menu. Render it alone with `node scripts/render-readme.mjs --variants-only`.
+The light Saved example uses a separate replay clock for Hiu Tsui Street, an intermediate stop on 8P. Refresh its predictions with `python3 scripts/images/capture.py stop`. Render just this view with `node scripts/images/render-readme.mjs --comparison-only`. This targeted fixture includes full stop sequences for fare matching on selected additional routes and both operators for 118. It illustrates the comparison table and is not a complete timetable. The remaining images use the base transit fixture. The light route example shows the open 8P variant menu. Render it alone with `node scripts/images/render-readme.mjs --variants-only`.
 
-Follow the geometry, transparency, settling delay and visual checks in [AGENTS.md](../AGENTS.md). Run `node --test scripts/readme-image.test.mjs`. Keep published PNGs under `docs/images/`, temporary captures and audit output under ignored `artifacts/`, and resumable publisher checkpoints under `.citybus-checkpoints/`.
+Follow the geometry, transparency, settling delay and visual checks in [AGENTS.md](../AGENTS.md). Run `node --test scripts/images/readme-image.test.mjs`. Keep published PNGs under `docs/images/`, temporary captures and audit output under ignored `artifacts/`, and resumable publisher checkpoints under `.citybus-checkpoints/`.

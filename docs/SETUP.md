@@ -16,7 +16,7 @@ For Cloudflare Workers Builds, use `npm run build` followed by `npx wrangler dep
 `wrangler.jsonc` serves the built `dist/` as static assets and handles client-side navigation.
 This keeps Wrangler from automatically installing a Vite plugin and rebuilding the app during
 deployment. Check the package locally with `npx wrangler deploy --dry-run` after building.
-The Citybus catalogue uses its own configuration in `cloudflare/citybus.wrangler.jsonc`.
+The shared route and fare publisher uses its own configuration in `cloudflare/citybus.wrangler.jsonc`.
 
 Run `npm run build`. Use `npm run preview` for local checks. Publish the complete `dist/` at the root of the authorized HTTPS origin. The production build includes the service worker.
 

@@ -7,12 +7,12 @@ No KV, R2, paid Worker plan or Cloudflare Cron Trigger is required.
 
 ## Set up publishing
 
-1. Push the publisher workflow to the GitHub repository's default branch. Scheduled workflows run from that branch.
+1. Push the [route and fare workflow](../.github/workflows/route-fare-catalogs.yml) to the GitHub repository's default branch. Scheduled workflows run from that branch.
 2. In Cloudflare, create a scoped API token with **Account → Workers Scripts → Edit**, restricted to the account that
    will host the data Worker. Copy the account ID from the dashboard. Do not put the token in source or chat.
 3. In GitHub **Settings → Secrets and variables → Actions**, add repository secrets `CLOUDFLARE_API_TOKEN` and
    `CLOUDFLARE_ACCOUNT_ID`. Add repository variable `CITYBUS_PUBLISH_ENABLED` with value `true`.
-4. Run **Actions → Refresh route and fare catalogues → Run workflow** with **routes**. This first collection still takes time, but only the
+4. Run **Actions → Publish route and fare catalogues → Run workflow** with **routes**. This first collection still takes time, but only the
    publisher performs it. A failed crawl never reaches the deployment step. The first deployment creates the separate
    data Worker; its name is in `cloudflare/citybus.wrangler.jsonc` and can be changed before enabling the workflow.
 5. Find the data Worker's HTTPS address in Cloudflare. Add GitHub variable `CITYBUS_MANIFEST_URL`, for example
@@ -47,7 +47,7 @@ For fares it keeps the last verified offline edition or the bundled baseline.
 
 ## Local generation and manual publication
 
-Install Python 3.11+ and curl alongside the Node version in [setup](SETUP.md#run-locally) and run `npm ci`. Run `npm run catalog:test` for isolated publisher fixture checks. Run
+Install Python 3.11+ and curl alongside the Node version in [setup](SETUP.md#run-locally) and run `npm ci`. Run `npm run catalog:test` for isolated route and fare publisher fixture checks. Run
 `npm run catalog:generate` to collect data into `.citybus-public/`. The generator bundles
 the app's existing Citybus normalizer with Vite, so route identity and stop normalization stay consistent. It limits
 concurrency to four and retries with backoff/Retry-After handling. Successful raw responses are saved in

@@ -20,7 +20,7 @@ The [720 itinerary](https://hkbus.fandom.com/wiki/城巴720線) distinguishes ci
 
 ## Repeat the audit
 
-Run `node scripts/audit-citybus-stops.mjs path/to/snapshot.json` with a [Citybus snapshot](CITYBUS-SNAPSHOTS.md). The script validates the snapshot, downloads current TD data and runs the app’s matcher. Its JSON output lists uppercase Citybus names separately from unmatched timetable visits. Invalid operator links fail the audit. The script does not modify app storage or poll live arrivals.
+Run `node scripts/checks/audit-citybus-stops.mjs path/to/snapshot.json` with a [Citybus snapshot](CITYBUS-SNAPSHOTS.md). The script validates the snapshot, downloads current TD data and runs the app’s matcher. Its JSON output lists uppercase Citybus names separately from unmatched timetable visits. Invalid operator links fail the audit. The script does not modify app storage or poll live arrivals.
 
 ## Remaining timetable stops
 

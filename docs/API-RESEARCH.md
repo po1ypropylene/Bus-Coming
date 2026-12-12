@@ -1,6 +1,6 @@
 # Hong Kong bus API research
 
-Use these public contracts and the dated regression fixtures when changing an adapter. Run `npm run audit:apis` for current observations.
+Use these public contracts and the dated regression fixtures when changing an adapter. Run `npm run audit:apis` for current observations. Use `npm run audit:apis -- --citybus N8P` to compare both directions of a specific Citybus route with its ETA sequences. Reports go under `artifacts/`.
 
 ## Sources and scope
 
@@ -52,7 +52,7 @@ Base: `https://rt.data.gov.hk/v2/transport/citybus`
 
 There is no documented all-stops bulk endpoint in this API. Fetch both directions per route, deduplicate stop IDs, then fetch each stop once. A direction can be empty for a circular/one-way route. Reverse displayed origin/destination for inbound. Keep IDs as strings to preserve leading zeros. Respect HTTP 429 and limit download concurrency.
 
-For a unique stop visit, match stop identity and direction. The September 2026 N8P audit found Citybus ETA sequences offset from the route-stop catalogue. For repeated or unknown visits require the exact sequence. Keep supplied departure destinations and remarks. The public feed lacks a reliable scheduled/live flag. Do not extrapolate predictions from adjacent stops. Recheck a route with `node scripts/audit-citybus-route.mjs N8P`.
+For a unique stop visit, match stop identity and direction. The September 2026 N8P audit found Citybus ETA sequences offset from the route-stop catalogue. For repeated or unknown visits require the exact sequence. Keep supplied departure destinations and remarks. The public feed lacks a reliable scheduled/live flag. Do not extrapolate predictions from adjacent stops.
 
 ### Can a departure be identified as express?
 
@@ -125,10 +125,10 @@ Sundays and [1823 public holidays](https://www.1823.gov.hk/common/ical/en.json) 
 
 ### Operator exceptions reviewed on 12 December 2026
 
-The 8 December TD edition uses [supplemental fares](../scripts/operator-fares.csv) for missing
+The 8 December TD edition uses [supplemental fares](../scripts/catalog/operator-fares.csv) for missing
 prices only. Each row requires the operator, route, bound, service and SHA-256 of the comma-joined
 ordered stop IDs. Prices use one-based boarding sequences. Recheck the rows before enabling them
-for a newer TD edition. [Earlier KMB lists](../scripts/previous-fares.tsv) preserve exact matches
+for a newer TD edition. [Earlier KMB lists](../scripts/catalog/previous-fares.tsv) preserve exact matches
 for cached 278P and 288B itineraries from 11 December.
 
 - Checked the [KMB route list](https://data.etabus.gov.hk/v1/transport/kmb/route/) and
@@ -169,9 +169,9 @@ Totals count boarding visits before the terminus. Empty operator directions are 
 Using a fresh input directory for each edition, run:
 
 ```sh
-python3 scripts/fetch-fare-inputs.py /tmp/bus-fares-YYYY-MM-DD
-python3 scripts/generate-fares.py /tmp/bus-fares-YYYY-MM-DD src/services/fares/snapshot.tsv docs/FARE-COVERAGE.csv
-python3 scripts/test_generate_fares.py
+python3 scripts/catalog/fetch_fare_inputs.py /tmp/bus-fares-YYYY-MM-DD
+python3 scripts/catalog/generate_fares.py /tmp/bus-fares-YYYY-MM-DD src/services/fares/snapshot.tsv docs/FARE-COVERAGE.csv
+python3 scripts/catalog/test_generate_fares.py
 ```
 
 A separate comparison with the 8 December [TD timetable ZIP](https://static.data.gov.hk/td/pt-headway-en/gtfs.zip)

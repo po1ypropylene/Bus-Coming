@@ -6,13 +6,15 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin
+
+from fetch_fare_inputs import fetch_inputs
+from generate_fares import generate
 
 OUTPUT = Path(".citybus-public")
 BUNDLED = Path("src/services/fares/snapshot.tsv")
@@ -187,15 +189,13 @@ def main():
         prior = retain_fares(fare_url, stage, city, False)
         inputs = root / "inputs"
         raw = root / "snapshot.tsv"
-        subprocess.run([sys.executable, "scripts/fetch-fare-inputs.py", inputs,
-                        "--citybus-snapshot", stage / city["file"]], check=True)
-        subprocess.run([sys.executable, "scripts/generate-fares.py", inputs, raw,
-                        root / "coverage.csv", "--online"], check=True)
+        fetch_inputs(inputs, citybus_snapshot=stage / city["file"])
+        generate(inputs, raw, root / "coverage.csv", online=True)
         publish(fares, raw.read_text(), prior, started, os.getenv("FARE_EFFECTIVE_DATE"))
         city["fareHash"] = json.loads((fares / "manifest.json").read_bytes())["sha256"]
         print(f"Verified fare edition {raw.read_text()[:10]}, SHA-256 {city['fareHash']}")
         (stage / "manifest.json").write_text(json.dumps(city))
-        shutil.copyfile("scripts/catalog-headers.txt", stage / "_headers")
+        shutil.copyfile(Path(__file__).with_name("catalog-headers.txt"), stage / "_headers")
         if OUTPUT.exists():
             shutil.rmtree(OUTPUT)
         stage.rename(OUTPUT)

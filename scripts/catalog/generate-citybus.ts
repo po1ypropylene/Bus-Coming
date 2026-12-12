@@ -1,12 +1,15 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { downloadCitybus } from '../src/services/catalog/citybus'
-import { validateCitybusSnapshot, validateManifest } from '../src/services/catalog/citybusSnapshot'
-import type { Payload } from '../src/services/catalog/shared'
-import { makeSnapshot } from '../src/utils/transit'
-import { WEEK } from '../src/types/transit'
-import { requestJson } from '../src/services/http'
+import { downloadCitybus } from '../../src/services/catalog/citybus'
+import {
+    validateCitybusSnapshot,
+    validateManifest,
+} from '../../src/services/catalog/citybusSnapshot'
+import type { Payload } from '../../src/services/catalog/shared'
+import { makeSnapshot } from '../../src/utils/transit'
+import { WEEK } from '../../src/types/transit'
+import { requestJson } from '../../src/services/http'
 
 const upstream = 'https://rt.data.gov.hk/v2/transport/citybus'
 const checkpointDir = '.citybus-checkpoints'
@@ -79,7 +82,7 @@ await writeFile(join(stagingDir, manifest.file), body)
 await writeFile(join(stagingDir, 'manifest.json'), JSON.stringify(manifest))
 await writeFile(
     join(stagingDir, '_headers'),
-    await readFile(join(import.meta.dirname, '../scripts/catalog-headers.txt')),
+    await readFile(join(import.meta.dirname, '../scripts/catalog/catalog-headers.txt')),
 )
 // Retain the previous generation for clients that read its manifest during deployment.
 const previousUrl = process.env.CITYBUS_PREVIOUS_MANIFEST_URL

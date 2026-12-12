@@ -9,15 +9,15 @@ import {
     restoreFrameTransparency,
 } from './readme-image.mjs'
 
-const transit = JSON.parse(await readFile('scripts/fixtures/readme-transit.json', 'utf8'))
-const shared = JSON.parse(await readFile('scripts/fixtures/readme-stop.json', 'utf8'))
+const transit = JSON.parse(await readFile('scripts/images/fixtures/readme-transit.json', 'utf8'))
+const shared = JSON.parse(await readFile('scripts/images/fixtures/readme-stop.json', 'utf8'))
 const comparison = {
     ...transit,
     capturedAt: shared.capturedAt,
     routes: [...transit.routes, ...shared.routes],
     responses: { ...transit.responses, ...shared.responses },
 }
-const variants = JSON.parse(await readFile('scripts/fixtures/readme-variants.json', 'utf8'))
+const variants = JSON.parse(await readFile('scripts/images/fixtures/readme-variants.json', 'utf8'))
 const origin = process.env.README_BASE_URL ?? 'http://127.0.0.1:4174'
 const driver = process.env.SAFARI_DRIVER_URL ?? 'http://127.0.0.1:4444'
 const templateDirectory = new URL('./templates/iphone/', import.meta.url)

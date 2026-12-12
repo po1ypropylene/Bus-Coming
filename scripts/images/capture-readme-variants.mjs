@@ -44,7 +44,7 @@ try {
     })
     if (!catalog) throw new Error('Invalid captured 8P timetable')
     await writeFile(
-        'scripts/fixtures/readme-variants.json',
+        'scripts/images/fixtures/readme-variants.json',
         JSON.stringify(
             {
                 capturedAt: new Date().toISOString(),

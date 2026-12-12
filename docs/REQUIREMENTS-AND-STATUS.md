@@ -114,6 +114,11 @@ no longer exists shows unavailable and asks the user to save it again. App updat
 
 ## Limits and verification
 
+The December maintenance script changes passed build, lint, formatting, 179 app tests,
+route publisher fixtures, nine fare tests, two Python replay tests and five image checks.
+Production offline and update checks passed in Chromium and simulated WebKit. These checks
+used recorded data and did not exercise live publication, Safari capture or a physical iPhone.
+
 Version 1.11.0 passed build, formatting, lint, 179 unit tests, toolchain checks, the Citybus
 publisher fixtures and nine Python tests. The app, shared catalogue and fare suites passed 52
 cases in Chromium and simulated mobile WebKit, including retention after a bad checksum and

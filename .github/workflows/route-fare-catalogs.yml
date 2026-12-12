@@ -1,4 +1,4 @@
-name: Refresh route and fare catalogues
+name: Publish route and fare catalogues
 
 on:
     schedule:
@@ -16,7 +16,7 @@ permissions:
     contents: read
 
 concurrency:
-    group: citybus-catalog-publisher
+    group: route-fare-catalogs-publisher
     cancel-in-progress: false
 
 jobs:
@@ -37,10 +37,10 @@ jobs:
               if: github.event_name == 'schedule'
               run: test -n "$CITYBUS_PREVIOUS_MANIFEST_URL"
             - run: npm ci
+            - run: npm run typecheck
+            - run: npm run lint
             - run: npm test
             - run: npm run catalog:test
-            - run: python3 scripts/test_generate_fares.py
-            - run: python3 scripts/test_publish_fares.py
             - name: Refresh routes and retain published fares
               if: env.FARES != 'true'
               run: npm run catalog:generate

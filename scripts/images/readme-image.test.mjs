@@ -60,7 +60,7 @@ test('restores transparent exterior and preserves white screen content and bezel
         assert.equal(data[(y * info.width + x) * 4 + 3], 0)
     const center = (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) * 4
     assert.deepEqual([...data.subarray(center, center + 4)], [255, 255, 255, 255])
-    const original = await sharp('scripts/templates/iphone/bezel.png')
+    const original = await sharp('scripts/images/templates/iphone/bezel.png')
         .ensureAlpha()
         .raw()
         .toBuffer()

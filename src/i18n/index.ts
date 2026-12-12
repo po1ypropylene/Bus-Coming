@@ -3,11 +3,9 @@ import type { Route } from '../types/transit'
 export const strings = {
     en: {
         fare: 'Fare',
-        fareFlat: 'flat',
         fareChanges: 'Fare changes',
         cheapest: 'Cheapest',
         holidayFare: 'Holiday fare',
-        boardingNote: 'Fare is based on your boarding stop',
         fareError: 'Could not refresh fares. Showing offline prices.',
         fareDate: 'Fare data as of',
         showFares: 'Show fares',
@@ -17,8 +15,6 @@ export const strings = {
         variantAutomatic: 'Automatic · next 60 minutes',
         variantOperatorList: 'Operator stop list',
         variantNext: 'Next scheduled departure from origin (Hong Kong time)',
-        variantScheduleHint:
-            'Selection uses scheduled departures from the origin. Live arrivals at shared stops may include other variants. All variants remain selectable.',
         variantStopUnavailable:
             'This stop comes from the Transport Department timetable. We could not match it to a specific Citybus stop and direction, so live arrivals and saving are unavailable.',
         variantLoading: 'Loading route variants. The operator stop list remains available.',
@@ -186,11 +182,9 @@ export const strings = {
     },
     tc: {
         fare: '車費',
-        fareFlat: '全程劃一',
         fareChanges: '車費調整',
         cheapest: '最平',
         holidayFare: '假日車費',
-        boardingNote: '車費按上車站計算',
         fareError: '未能更新車費，現正顯示離線車費。',
         fareDate: '車費資料更新日期',
         showFares: '顯示車費',
@@ -200,8 +194,6 @@ export const strings = {
         variantAutomatic: '自動 · 未來60分鐘',
         variantOperatorList: '營辦商站序',
         variantNext: '下班預定由起點開出時間（香港時間）',
-        variantScheduleHint:
-            '按起點的預定開出時間選擇路線。共用巴士站的實時到站時間可能包括其他路線班次。你仍可手動選擇所有班次。',
         variantStopUnavailable:
             '此站資料來自運輸署時間表。由於未能確定對應的城巴車站及行車方向，暫時無法顯示實時到站時間或儲存此站。',
         variantLoading: '正在載入路線班次，營辦商站序仍可使用。',

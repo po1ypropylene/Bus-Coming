@@ -47,8 +47,8 @@ For 720 the old snapshot required an exact match against a different source’s 
 Both operator directions and all five TD paths now have boarding prices. Douglas Street toward
 Grand Promenade is $8.7. Some stops around Central have different fares across variants.
 
-Route details show an adult fare range, fare changes between boarding stops and boarding fares
-beside stop names. A complete flat fare appears once in the header. Saved cards show their fare unless
+Route details show fare changes between boarding stops and boarding fares
+beside stop names, including on flat-fare routes. Saved cards show their fare unless
 disabled in the card editor. Settings can hide fares throughout the app. Both choices are backed up.
 The same-stop table highlights the cheapest known price and differences only while sorted by fare.
 Unknown fares sort last and the terminal has a blank fare. The dated reference snapshot works

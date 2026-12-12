@@ -55,7 +55,7 @@ export function RouteStopList({
                 const sequences = api ? visitSequences(api) : []
                 const selected = sequences.find((seq) => `${stop.id}:${seq}` === selectedStop)
                 const expanded = selectedStop === key || selected !== undefined
-                const show = !!profile && !profile.flat && index < entries.length - 1
+                const show = !!profile && index < entries.length - 1
                 const change = profile?.changes[index]
                 return (
                     <Fragment key={key + ':' + index}>

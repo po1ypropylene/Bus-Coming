@@ -262,6 +262,7 @@ test('automatic selection advances with the clock and exposes Traditional Chines
     await expect(page.getByRole('button', { name: '路線班次', exact: true })).toBeVisible()
     await expect(page.locator('.variant-name')).toHaveText('正常 · 港澳碼頭')
     await expect(page.locator('.variant-picker')).toContainText('香港時間')
+    await expect(page.locator('.variant-picker')).not.toContainText('按起點的預定開出時間')
 })
 
 for (const patterns of ['none', 'single', 'duplicate'] as const) {

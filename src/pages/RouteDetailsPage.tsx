@@ -116,9 +116,6 @@ function RouteDetails({ route }: { route: Route }) {
             }),
         )
     }, [displayStops, fares, variants.selected])
-    const label = displayStops.some(({ api }) => api && fares?.pattern(api.route).holiday)
-        ? t.holidayFare
-        : t.fare
     const first = variants.selected?.entries[0]
     const last = variants.selected?.entries.at(-1)
     const origin = first ? (first.api?.stop.name ?? first.stop.name) : currentRoute.origin
@@ -141,19 +138,6 @@ function RouteDetails({ route }: { route: Route }) {
                     <p>
                         {t.from} {origin[lang]}
                     </p>
-                    {profile && displayStops.length > 0 && (
-                        <>
-                            <p className="fare-summary">
-                                {label} {formatFare(profile.min)}
-                                {profile.flat
-                                    ? ' (' + t.fareFlat + ')'
-                                    : profile.max !== profile.min
-                                      ? ' – ' + formatFare(profile.max)
-                                      : ''}
-                            </p>
-                            <small>{t.boardingNote}</small>
-                        </>
-                    )}
                 </div>
                 {reverse && (
                     <GlassButton

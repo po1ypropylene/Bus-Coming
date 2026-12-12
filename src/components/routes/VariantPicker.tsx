@@ -89,7 +89,6 @@ export function VariantPicker({ state }: { state: ReturnType<typeof useRouteVari
                     })}
                 </p>
             )}
-            <p className="footnote">{t.variantScheduleHint}</p>
             {variantError && (
                 <p className="error-text" role="status">
                     {t.variantLoadError}

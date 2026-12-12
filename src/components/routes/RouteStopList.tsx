@@ -1,3 +1,4 @@
+import { useSuspensions } from '../../hooks/useSuspensions'
 import { formatFare, type fareProfile } from '../../services/fares/catalog'
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import { Bookmark as BookmarkIcon, ChevronRight } from 'lucide-react'
@@ -22,6 +23,7 @@ export function RouteStopList({
     stops: Record<string, Stop>
 }) {
     const { etaAnchorRef, selectedStop, setSelectedStop, stopName, lang, tc, t } = useApp()
+    const suspended = useSuspensions()
     const expandedRow = useRef<HTMLElement>(null)
     useLayoutEffect(() => {
         const anchor = etaAnchorRef.current
@@ -77,6 +79,9 @@ export function RouteStopList({
                                 <span className="stop-sequence">{index + 1}</span>
                                 <span>
                                     <strong>{name[lang]}</strong>
+                                    {api && suspended(api.route, stop.id) && (
+                                        <small className="suspended">{t.suspended}</small>
+                                    )}
                                     <small>{name[tc ? 'en' : 'tc']}</small>
                                 </span>
                                 {show && (

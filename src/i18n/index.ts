@@ -2,6 +2,14 @@ import type { Route } from '../types/transit'
 
 export const strings = {
     en: {
+        routeNotices: 'KMB route notices',
+        loadingNotices: 'Loading notices…',
+        noticeError: 'Could not load notices. Reopen to retry.',
+        noNotices: 'No notices listed.',
+        suspended: 'Stop temporarily suspended',
+        victoriaParkNotice:
+            'From 11 Dec 2026 at 10:00 to 5 Jan 2027 at 10:00 (HKT), use Victoria Park on Gloucester Road or Ngan Mok Street on King’s Road.',
+        sourceNotice: 'KMB notice',
         fare: 'Fare',
         fareChanges: 'Fare changes',
         cheapest: 'Cheapest',
@@ -181,6 +189,14 @@ export const strings = {
         nlbEstimate: 'NLB estimates may be based on schedules and historical journey times.',
     },
     tc: {
+        routeNotices: '九巴路線通告',
+        loadingNotices: '正在載入通告…',
+        noticeError: '未能載入通告，請重新展開再試。',
+        noNotices: '暫無通告。',
+        suspended: '車站暫停使用',
+        victoriaParkNotice:
+            '香港時間 2026 年 12 月 11 日上午 10 時至 2027 年 1 月 5 日上午 10 時，請改用告士打道維多利亞公園站或英皇道銀幕街站。',
+        sourceNotice: '九巴通告',
         fare: '車費',
         fareChanges: '車費調整',
         cheapest: '最平',

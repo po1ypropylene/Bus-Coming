@@ -188,3 +188,11 @@ CSS pixels. Each published PNG measures 1533×2904 pixels.
 All six images were reviewed on light, dark and checkerboard backgrounds after loading, font and
 animation readiness and a three-second settling delay. Safari reported active backdrop blur in both
 appearances. All five README image tests passed.
+
+## Route notices and stop suspensions
+
+Expand KMB route notices on KMB routes and matched joint journeys to load current titles and open the original documents. Reopen to retry. This requires network access. Citybus-only and NLB routes have no announcement feed here.
+
+The bundled [verified rule](API-RESEARCH.md#route-notices-and-verified-suspensions) marks Victoria Park on Causeway Road for island-bound 102 and 106 during the published exhibition window. Route and Saved panels show alternatives in place of predictions. Nearby and same-stop comparisons omit suspended visits. The device clock controls activation and expiry, including offline. Bookmarks and catalogues stay intact. New arrangements or early cancellations require a reviewed rule update.
+
+On 12 December 2026, verification covered direction and stop identity, time boundaries, notice filtering, failed requests, retry and expiry on an open route. Chromium and emulated WebKit passed the notice, joint-route, direction and arrival checks plus production offline and upgrade smoke tests. Chromium Lighthouse covered both languages. No physical iPhone validation.

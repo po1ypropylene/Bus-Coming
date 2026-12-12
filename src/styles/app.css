@@ -2461,3 +2461,37 @@ progress {
     display: block;
     color: var(--muted);
 }
+
+.route-notices {
+    margin-block: 12px;
+    padding-inline: 16px;
+    background: var(--soft);
+    border-radius: 12px;
+    font-size: 14px;
+}
+.route-notices summary {
+    padding-block: 12px;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.route-notices a,
+.suspension a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+    color: var(--accent);
+}
+.stop-main small.suspended,
+.suspension strong {
+    color: var(--warning);
+    font-weight: 700;
+}
+.suspension p,
+.route-notices p {
+    margin: 0;
+    padding-block: 8px;
+    line-height: 1.5;
+}

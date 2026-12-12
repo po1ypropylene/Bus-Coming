@@ -37,6 +37,14 @@ Missing KMB stop metadata retains an explicitly labelled placeholder and its seq
 
 On 5 December 2026 at 12:51 HKT, the [KMB stop feed for Prince Edward Station, Flower Market](https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/889F84EBA6D9571A) returned route 171 outbound to South Horizons at sequence 11 under service types 1, 2 and 7. All three records had ETA 12:54:02, data timestamp 12:50:51 and empty remarks. The feed supplies no vehicle identifier to distinguish these records. The compact table groups matching predictions after service filtering.
 
+### Route notices and verified suspensions
+
+On 12 December 2026 the [KMB website announcement request](https://search.kmb.hk/KMBWebSite/Function/FunctionRequest.ashx?action=getAnnounce&route=102&bound=2) allowed cross-origin GET without credentials. This is an undocumented website endpoint. Request KMB bound 1 for O and 2 for I, including when the matched Citybus direction differs. Match the returned route and bound, display the localized title and link only to simple PDF or HTML filenames under KMB's announcement viewer. A notice can appear under both bounds even when only one is affected.
+
+[Notice KBD2612 - 029](https://search.kmb.hk/KMBWebSite/AnnouncementPicture.ashx?url=1796797916_9360_0.pdf) identifies the eastbound Causeway Road suspension from 11 December 2026 at 10:00 until 5 January 2027 at 10:00 HKT. Verified service 1 on KMB 102 I and 106 O (EAFC59DD23C39D5C) and Citybus 102 I and 106 I (001213). Gloucester Road remains an alternative. Around 18:00 the 102 KMB feed still supplied predictions for the affected visit while Citybus returned an empty list.
+
+Only add rules in `src/services/notices.ts` after checking the source document, exact operator visits, service and time window. Provide bilingual alternatives and boundary tests. The announcement JSON has no structured suspension details. Titles, empty responses and sequence gaps cannot authorize a rule.
+
 ## Citybus
 
 Base: `https://rt.data.gov.hk/v2/transport/citybus`

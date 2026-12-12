@@ -1,3 +1,5 @@
+import { SuspensionMessage } from '../routes/RouteNotices'
+import { useSuspensions } from '../../hooks/useSuspensions'
 import { formatFare, type Fare } from '../../services/fares/catalog'
 import { GlassButton } from '@zakisheriff/liquid-glass'
 import { NextDepartures } from './NextDepartures'
@@ -54,15 +56,27 @@ export function StopArrivals(props: PanelProps) {
     const table = route.id + ':' + stop.id + ':' + seq
     const expanded = tables[table] !== undefined
     const snapshot = snapshots.find((item) => item.provider === stop.provider)
+    const suspended = useSuspensions()
+    const notice = suspended(route, stop.id)
     const visits = useMemo(
         () =>
-            otherVisits(snapshot?.stopRoutes[stop.id] ?? [], byRoute, route.id, seq, combineVisits),
-        [snapshot, stop.id, byRoute, route.id, seq, combineVisits],
+            otherVisits(
+                snapshot?.stopRoutes[stop.id] ?? [],
+                byRoute,
+                route.id,
+                seq,
+                combineVisits,
+            ).filter((visit) => !suspended(visit.route, stop.id)),
+        [snapshot, stop.id, byRoute, route.id, seq, combineVisits, suspended],
     )
     const Chevron = expanded ? ChevronUp : ChevronDown
     return (
         <>
-            <ArrivalPanel {...props} combineVisits={combineVisits} />
+            {notice ? (
+                <SuspensionMessage notice={notice} />
+            ) : (
+                <ArrivalPanel {...props} combineVisits={combineVisits} />
+            )}
             {(!snapshot || visits.length > 0) && (
                 <GlassButton
                     type="button"

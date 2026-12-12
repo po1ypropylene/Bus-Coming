@@ -1,3 +1,4 @@
+import { RouteNotices } from '../components/routes/RouteNotices'
 import { fareProfile, formatFare } from '../services/fares/catalog'
 import { visitSequences } from '../services/variants/matching'
 import { GlassButton } from '@zakisheriff/liquid-glass'
@@ -154,6 +155,7 @@ function RouteDetails({ route }: { route: Route }) {
                     <ArrowLeft size={18} />
                 </button>
             </RouteStickyHeader>
+            <RouteNotices route={currentRoute} />
             {currentRoute.provider === 'CTB' && <VariantPicker state={variants} />}
             <div className="section-heading">
                 <h2>{t.routeStops}</h2>

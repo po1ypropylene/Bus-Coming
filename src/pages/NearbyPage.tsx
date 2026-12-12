@@ -1,3 +1,4 @@
+import { useSuspensions } from '../hooks/useSuspensions'
 import { useMemo } from 'react'
 import { jointItinerary } from '../services/joint/matching'
 import { ChevronRight, LocateFixed, MapPin } from 'lucide-react'
@@ -24,6 +25,7 @@ export function NearbyPage() {
         routes,
         lang,
     } = useApp()
+    const suspended = useSuspensions()
     const nearby = useMemo(() => {
         const visits = new Map<string, Set<number>>()
         return candidates.flatMap((candidate) => {
@@ -32,6 +34,7 @@ export function NearbyPage() {
                 snapshots.find((s) => s.provider === stop.provider)?.stopRoutes[stop.id] ?? []
             const links = original.filter(({ routeId, seq }) => {
                 const route = byRoute.get(routeId)
+                if (route && suspended(route, stop.id)) return false
                 if (route?.provider !== 'CTB' || !route.jointPartners?.length) return true
                 let allowed = visits.get(routeId)
                 if (!allowed) {
@@ -46,7 +49,7 @@ export function NearbyPage() {
             })
             return original.length && !links.length ? [] : [{ ...candidate, links }]
         })
-    }, [candidates, snapshots, byRoute, stops])
+    }, [candidates, snapshots, byRoute, stops, suspended])
     return (
         <>
             <div className="location-card">
